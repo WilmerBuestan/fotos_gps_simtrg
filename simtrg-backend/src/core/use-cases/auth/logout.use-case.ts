@@ -46,6 +46,7 @@ export class LogoutUseCase {
       parroquia = ubicacion?.parroquia;
 
       await this.usuarioRepository.update(input.usuarioId, {
+        actorId: input.usuarioId,
         ultimaUbicacionLat: input.latitud,
         ultimaUbicacionLon: input.longitud,
         ultimaUbicacionProvincia: provincia,

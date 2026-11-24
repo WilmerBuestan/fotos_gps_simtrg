@@ -28,20 +28,27 @@ export interface ActualizarUsuarioInputDto {
   fechaNacimiento?: Date | null;
   cedula?: string | null;
   chapa?: string | null;
+  correo?: string | null;
+  telefono?: string | null;
+  seccion?: string | null;
 }
 
 export interface ActualizarUsuarioOutputDto {
   id: string;
   nombreCompleto: string;
   username: string;
-  rol: string;
+  rol: string | null;
+  roles: string[];
   activo: boolean;
   tagRfid?: string;
   foto?: string;
   grado?: string;
-  fechaNacimiento?: Date;
+  fechaNacimiento?: string;
   cedula?: string;
   chapa?: string;
+  correo?: string;
+  telefono?: string;
+  seccion?: string;
 }
 
 const SALT_ROUNDS = 12;
@@ -63,10 +70,12 @@ export class ActualizarUsuarioUseCase {
 
     const esSobreSiMismo = input.id === input.actorId;
 
+    // Asignar un rol reemplaza los roles activos del usuario: si era
+    // ADMINISTRADOR y el nuevo rol es otro, pierde la administración.
     const bajaRol =
       input.rol !== undefined &&
       input.rol !== RolUsuario.ADMINISTRADOR &&
-      usuario.rol === RolUsuario.ADMINISTRADOR;
+      usuario.esAdministrador();
     const desactiva = input.activo === false && usuario.activo;
 
     if (esSobreSiMismo && (bajaRol || desactiva)) {
@@ -95,6 +104,10 @@ export class ActualizarUsuarioUseCase {
       fechaNacimiento: input.fechaNacimiento,
       cedula: input.cedula,
       chapa: input.chapa,
+      correo: input.correo,
+      telefono: input.telefono,
+      seccion: input.seccion,
+      actorId: input.actorId,
     });
 
     return {
@@ -102,6 +115,7 @@ export class ActualizarUsuarioUseCase {
       nombreCompleto: actualizado.nombreCompleto,
       username: actualizado.username,
       rol: actualizado.rol,
+      roles: actualizado.roles,
       activo: actualizado.activo,
       tagRfid: actualizado.tagRfid,
       foto: actualizado.foto,
@@ -109,6 +123,9 @@ export class ActualizarUsuarioUseCase {
       fechaNacimiento: actualizado.fechaNacimiento,
       cedula: actualizado.cedula,
       chapa: actualizado.chapa,
+      correo: actualizado.correo,
+      telefono: actualizado.telefono,
+      seccion: actualizado.seccion,
     };
   }
 
@@ -119,7 +136,7 @@ export class ActualizarUsuarioUseCase {
     const otrosAdminsActivos = todos.filter(
       (u) =>
         u.id !== idExcluido &&
-        u.rol === RolUsuario.ADMINISTRADOR &&
+        u.esAdministrador() &&
         u.activo,
     );
     if (otrosAdminsActivos.length === 0) {

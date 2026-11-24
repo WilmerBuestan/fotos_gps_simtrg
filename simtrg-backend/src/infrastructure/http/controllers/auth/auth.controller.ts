@@ -73,6 +73,7 @@ export class AuthController {
       id: user.sub,
       username: user.username,
       rol: user.rol,
+      roles: user.roles ?? [user.rol],
     };
   }
 }

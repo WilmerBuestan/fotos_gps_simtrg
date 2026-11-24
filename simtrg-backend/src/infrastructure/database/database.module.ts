@@ -2,6 +2,9 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
 import { UsuarioOrmEntity } from './entities/usuario.orm-entity';
+import { Persona } from '../../persona/entities/persona.entity';
+import { Rol } from '../../rol/entities/rol.entity';
+import { UsuarioRol } from '../../usuario-rol/entities/usuario-rol.entity';
 import { FotoDronOrmEntity } from './entities/foto-dron.orm-entity';
 import { TipoActividadOrmEntity } from './entities/tipo-actividad.orm-entity';
 import { EventoTacticoOrmEntity } from './entities/evento-tactico.orm-entity';
@@ -25,7 +28,10 @@ import { AdminSeeder } from './seeds/admin.seed';
         password: config.get<string>('DB_PASSWORD'),
         database: config.get<string>('DB_DATABASE'),
         entities: [
+          Persona,
           UsuarioOrmEntity,
+          Rol,
+          UsuarioRol,
           FotoDronOrmEntity,
           TipoActividadOrmEntity,
           EventoTacticoOrmEntity,

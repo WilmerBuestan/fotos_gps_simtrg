@@ -22,6 +22,8 @@ import {
   NoPuedeModificarseASiMismoException,
   UltimoAdministradorException,
   UsuarioConRegistrosAsociadosException,
+  DatoDuplicadoException,
+  UsuarioSinRolException,
 } from '../../../core/domain/exceptions/domain.exceptions';
 
 @Catch(DomainException)
@@ -72,6 +74,12 @@ export class DomainExceptionFilter implements ExceptionFilter {
     }
     if (exception instanceof UsuarioConRegistrosAsociadosException) {
       return HttpStatus.CONFLICT;
+    }
+    if (exception instanceof DatoDuplicadoException) {
+      return HttpStatus.CONFLICT;
+    }
+    if (exception instanceof UsuarioSinRolException) {
+      return HttpStatus.FORBIDDEN;
     }
     return HttpStatus.BAD_REQUEST;
   }

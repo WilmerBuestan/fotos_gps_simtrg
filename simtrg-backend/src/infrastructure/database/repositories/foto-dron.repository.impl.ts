@@ -6,7 +6,7 @@
 import { Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import { DataSource, Repository } from 'typeorm'
-import { v4 as uuidv4 } from 'uuid'
+import { uuidv7 } from '../../../shared/utils/uuid-v7';
 import {
   IFotoDronRepository,
   CreateFotoDronDto,
@@ -57,7 +57,7 @@ export class FotoDronRepositoryImpl implements IFotoDronRepository {
 
   async create(data: CreateFotoDronDto): Promise<FotoDronDomain> {
     const orm = this.repo.create({
-      id: uuidv4(),
+      id: uuidv7(),
       rutaArchivo: data.rutaArchivo,
       rutaMiniatura: data.rutaMiniatura,
       latitud: data.latitud,

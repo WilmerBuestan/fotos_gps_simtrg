@@ -20,13 +20,20 @@ export interface CrearUsuarioInputDto {
   password: string;
   rol: RolUsuario;
   tagRfid?: string;
+  grado?: string;
+  cedula?: string;
+  correo?: string;
+  telefono?: string;
+  seccion?: string;
+  actorId?: string;
 }
 
 export interface CrearUsuarioOutputDto {
   id: string;
   nombreCompleto: string;
   username: string;
-  rol: string;
+  rol: string | null;
+  roles: string[];
   activo: boolean;
   createdAt: Date;
   tagRfid?: string;
@@ -61,6 +68,12 @@ export class CrearUsuarioUseCase {
       passwordHash,
       rol: input.rol,
       tagRfid: input.tagRfid,
+      grado: input.grado,
+      cedula: input.cedula,
+      correo: input.correo,
+      telefono: input.telefono,
+      seccion: input.seccion,
+      actorId: input.actorId,
     };
 
     const usuarioCreado = await this.usuarioRepository.create(data);
@@ -70,6 +83,7 @@ export class CrearUsuarioUseCase {
       nombreCompleto: usuarioCreado.nombreCompleto,
       username: usuarioCreado.username,
       rol: usuarioCreado.rol,
+      roles: usuarioCreado.roles,
       activo: usuarioCreado.activo,
       createdAt: usuarioCreado.createdAt,
       tagRfid: usuarioCreado.tagRfid,

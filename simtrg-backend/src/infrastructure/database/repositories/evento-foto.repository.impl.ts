@@ -5,7 +5,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { v4 as uuidv4 } from 'uuid';
+import { uuidv7 } from '../../../shared/utils/uuid-v7';
 import {
   IEventoFotoRepository,
   CreateEventoFotoDto,
@@ -34,7 +34,7 @@ export class EventoFotoRepositoryImpl implements IEventoFotoRepository {
 
   async create(data: CreateEventoFotoDto): Promise<EventoFotoDomain> {
     const orm = this.repo.create({
-      id: uuidv4(),
+      id: uuidv7(),
       eventoTacticoId: data.eventoTacticoId,
       rutaArchivo: data.rutaArchivo,
       rutaMiniatura: data.rutaMiniatura,

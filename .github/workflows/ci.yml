@@ -10,7 +10,8 @@
 #
 # La base de pruebas es un contenedor temporal del runner: nunca se
 # conecta a la base de producción. Su clave es el secreto
-# DB_TEST_PASSWORD (Settings → Secrets and variables → Actions).
+# DB_TEST_PASSWORD y la del Administrador sembrado, E2E_ADMIN_PASSWORD
+# (Settings → Secrets and variables → Actions).
 # El módulo de bodega (Gestor de Drones) está bloqueado: no se prueba.
 # ============================================================
 name: CI - SIMTRG Backend
@@ -47,7 +48,9 @@ jobs:
           cache-dependency-path: simtrg-backend/package-lock.json
 
       - name: Instalar dependencias
-        run: npm ci
+        # Sin scripts de instalación de terceros; solo bcrypt los necesita
+        # (descarga su binario nativo precompilado).
+        run: npm ci --ignore-scripts && npm rebuild bcrypt
 
       - name: Análisis estático con ESLint
         run: npm run lint
@@ -105,7 +108,9 @@ jobs:
           cache-dependency-path: simtrg-backend/package-lock.json
 
       - name: Instalar dependencias
-        run: npm ci
+        # Sin scripts de instalación de terceros; solo bcrypt los necesita
+        # (descarga su binario nativo precompilado).
+        run: npm ci --ignore-scripts && npm rebuild bcrypt
 
       - name: Crear el esquema con las migraciones
         run: npm run db:test:migrar
@@ -126,7 +131,7 @@ jobs:
       DB_TEST_USERNAME: simtrg_test
       DB_TEST_DATABASE: simtrg_test_db
       DB_TEST_PASSWORD: ${{ secrets.DB_TEST_PASSWORD }}
-      JWT_SECRET: ci_jwt_exclusivo_para_pruebas_simtrg_2026
+      E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
     services:
       postgres:
         image: postgis/postgis:15-3.4-alpine
@@ -153,7 +158,9 @@ jobs:
           cache-dependency-path: simtrg-backend/package-lock.json
 
       - name: Instalar dependencias
-        run: npm ci
+        # Sin scripts de instalación de terceros; solo bcrypt los necesita
+        # (descarga su binario nativo precompilado).
+        run: npm ci --ignore-scripts && npm rebuild bcrypt
 
       - name: Crear el esquema con las migraciones
         run: npm run db:test:migrar

@@ -9,9 +9,11 @@ import * as request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
 import { marcaUnica } from './bd-pruebas';
+import { claveAdmin, claveAleatoria } from './claves-pruebas';
 
 export const API = '/api/v1';
-export const ADMIN = { username: 'admin.simtrg', password: 'Admin@Simtrg2024' }; // creado por AdminSeeder
+// Administrador creado por AdminSeeder; su clave llega por variable de entorno.
+export const ADMIN = { username: 'admin.simtrg', password: claveAdmin() };
 
 export interface Cuenta {
   id: string;
@@ -38,7 +40,7 @@ export async function iniciarSesion(app: INestApplication, username: string, pas
 // Crea una cuenta con el rol indicado (usando el CRUD del MS1) y devuelve su token.
 export async function crearCuenta(app: INestApplication, tokenAdmin: string, rol: string): Promise<Cuenta> {
   const username = `e2e.${rol.toLowerCase()}.${marcaUnica()}`;
-  const password = 'Clave@Pruebas2026';
+  const password = claveAleatoria();
   const r = await request(app.getHttpServer())
     .post(`${API}/usuarios`)
     .set('Authorization', `Bearer ${tokenAdmin}`)

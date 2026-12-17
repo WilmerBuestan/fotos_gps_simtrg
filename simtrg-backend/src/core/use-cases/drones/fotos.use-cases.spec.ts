@@ -187,10 +187,12 @@ describe('MS2 · ObtenerFotos, filtros y mapa de calor', () => {
     expect(fotoRepo.delete).not.toHaveBeenCalled();
   });
 
-  it('F13: los filtros devuelven provincias y operadores únicos y ordenados', async () => {
+  it('F13: los filtros devuelven provincias, operadores y fechas únicos y ordenados', async () => {
+    const otroDia = foto(-0.9, -78.6, 'u-a', 'COTOPAXI');
+    otroDia.fechaCaptura = new Date('2026-11-25T15:00:00Z');
     fotoRepo.findAll.mockResolvedValue([
       foto(-0.2, -78.5, 'u-b', 'PICHINCHA'),
-      foto(-0.9, -78.6, 'u-a', 'COTOPAXI'),
+      otroDia,
       foto(-0.2, -78.5, 'u-b', 'PICHINCHA'),
     ]);
 
@@ -198,6 +200,7 @@ describe('MS2 · ObtenerFotos, filtros y mapa de calor', () => {
 
     expect(f.provincias).toEqual(['COTOPAXI', 'PICHINCHA']);
     expect(f.operadores).toEqual(['u-a', 'u-b']);
+    expect(f.fechas).toEqual(['25/11/2026', '20/11/2026']); // la más reciente primero
   });
 
   it('F14: el mapa de calor delega el filtro al repositorio', async () => {

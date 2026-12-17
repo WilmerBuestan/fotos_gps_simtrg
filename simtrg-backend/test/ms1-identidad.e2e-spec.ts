@@ -8,6 +8,7 @@
 import { INestApplication } from '@nestjs/common';
 import * as request from 'supertest';
 import { API, ADMIN, Cuenta, crearApp, crearCuenta, iniciarSesion, limpiarCuentas } from './app-e2e';
+import { claveAleatoria } from './claves-pruebas';
 
 describe('MS1 · Identidad y Acceso (HTTP e2e) + MS4 · Auditoría', () => {
   let app: INestApplication;
@@ -40,7 +41,7 @@ describe('MS1 · Identidad y Acceso (HTTP e2e) + MS4 · Auditoría', () => {
   });
 
   it('H02: contraseña incorrecta → 401', async () => {
-    const r = await request(http).post(`${API}/auth/login`).send({ ...ADMIN, password: 'Incorrecta2026' });
+    const r = await request(http).post(`${API}/auth/login`).send({ ...ADMIN, password: `${ADMIN.password}-incorrecta` });
     expect(r.status).toBe(401);
   });
 
@@ -81,7 +82,7 @@ describe('MS1 · Identidad y Acceso (HTTP e2e) + MS4 · Auditoría', () => {
     const r = await request(http)
       .post(`${API}/usuarios`)
       .set(auth(tokenAdmin))
-      .send({ nombre: 'Dup', apellido: 'Licado', username: op.username, password: 'Clave@Pruebas2026', rol: 'OPERADOR' });
+      .send({ nombre: 'Dup', apellido: 'Licado', username: op.username, password: claveAleatoria(), rol: 'OPERADOR' });
     expect(r.status).toBe(409);
   });
 

@@ -10,6 +10,9 @@
 #   ADMIN_PASS='...' bash scripts/probar-funcional.sh
 # ============================================================
 set -u
+export LC_ALL=C.UTF-8
+# Relleno por caracteres (printf cuenta bytes y desalinea las tildes).
+pad() { printf '%s%*s' "$1" $(( $2 - ${#1} > 0 ? $2 - ${#1} : 0 )) ''; }
 BASE="${BASE:-http://localhost:3000/api/v1}"
 ADMIN_USER="${ADMIN_USER:-admin.simtrg}"
 ADMIN_PASS="${ADMIN_PASS:?Defina ADMIN_PASS (contraseña del Administrador)}"
@@ -29,7 +32,7 @@ llamar() {
 }
 caso() { # caso ID DESCRIPCION ESPERADO OBTENIDO [DETALLE]
   local marca="OK"; if [ "$3" = "$4" ]; then OK=$((OK+1)); else marca="FALLA"; FALLOS=$((FALLOS+1)); fi
-  printf '%-6s %-62s %-8s %-8s %-5s %s\n' "$1" "$2" "$3" "$4" "$marca" "${5:-}"
+  echo "$(pad "$1" 7)$(pad "$2" 63)$(pad "$3" 9)$(pad "$4" 9)$(pad "$marca" 6)${5:-}"
 }
 login() { llamar POST /auth/login "" -H 'Content-Type: application/json' -d "{\"username\":\"$1\",\"password\":\"$2\"}" >/dev/null; json 'o.accessToken' < "$TMP/r"; }
 crear_cuenta() { # rol → imprime "id token"
@@ -41,13 +44,13 @@ crear_cuenta() { # rol → imprime "id token"
 
 echo "SIMTRG · Prueba funcional MS2 y MS3 · $(date '+%Y-%m-%d %H:%M') · $BASE"
 ADMIN="$(login "$ADMIN_USER" "$ADMIN_PASS")"
-[ -z "$ADMIN" ] || [ "$ADMIN" = "undefined" ] && { echo "No se pudo iniciar sesión como $ADMIN_USER"; exit 1; }
+if [ -z "$ADMIN" ] || [ "$ADMIN" = "undefined" ]; then echo "No se pudo iniciar sesión como $ADMIN_USER"; exit 1; fi
 read -r OP1_ID OP1 <<< "$(crear_cuenta OPERADOR 1)"
 read -r OP2_ID OP2 <<< "$(crear_cuenta OPERADOR 2)"
 read -r SUP_ID SUP <<< "$(crear_cuenta SUPERVISOR 1)"
 echo "Cuentas de demostración (MS1): operador1=$OP1_ID operador2=$OP2_ID supervisor=$SUP_ID"
 echo
-printf '%-6s %-62s %-8s %-8s %-5s %s\n' CASO DESCRIPCIÓN ESPERADO OBTENIDO RES DETALLE
+echo "$(pad CASO 7)$(pad DESCRIPCIÓN 63)$(pad ESPERADO 9)$(pad OBTENIDO 9)$(pad RES 6)DETALLE"
 echo "---------------------------------------------------------------------------------------------------------------"
 echo "MS2 · Fotos georreferenciadas"
 s=$(llamar POST /drones/upload "" -F "fotos=@$FIX/foto_gps_quito.jpg"); caso FF-01 "Cargar fotos sin token" 401 "$s"

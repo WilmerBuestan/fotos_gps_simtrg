@@ -21,7 +21,8 @@ export interface Cuenta {
 
 export async function crearApp(): Promise<INestApplication> {
   const modulo = await Test.createTestingModule({ imports: [AppModule] }).compile();
-  const app = modulo.createNestApplication();
+  // Solo errores en consola: los 4xx esperados no ensucian la salida.
+  const app = modulo.createNestApplication({ logger: ['error'] });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   app.setGlobalPrefix(API);
   await app.init(); // dispara AdminSeeder (onApplicationBootstrap)

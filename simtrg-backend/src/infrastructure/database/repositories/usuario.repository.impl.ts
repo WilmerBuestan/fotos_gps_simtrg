@@ -8,7 +8,7 @@
 // ============================================================
 
 import { Injectable } from '@nestjs/common';
-import { DataSource, EntityManager, IsNull, QueryFailedError } from 'typeorm';
+import { DataSource, EntityManager, FindOptionsWhere, IsNull, QueryFailedError } from 'typeorm';
 import {
   IUsuarioRepository,
   CreateUsuarioDto,
@@ -96,7 +96,7 @@ export class UsuarioRepositoryImpl implements IUsuarioRepository {
 
   private async buscarUno(where: Partial<Record<keyof UsuarioOrmEntity, unknown>>): Promise<UsuarioDomain | null> {
     const orm = await this.repo.findOne({
-      where: { ...where, fechaEliminacion: IsNull() } as any,
+      where: { ...where, fechaEliminacion: IsNull() } as FindOptionsWhere<UsuarioOrmEntity>,
       relations: RELACIONES,
     });
     return orm ? this.toDomain(orm) : null;
@@ -109,15 +109,15 @@ export class UsuarioRepositoryImpl implements IUsuarioRepository {
       return await fn();
     } catch (error) {
       if (error instanceof QueryFailedError) {
-        const driver = (error as any).driverError ?? error;
+        const driver = (error as QueryFailedError & { driverError?: { code?: string; constraint?: string } }).driverError ?? error;
         if (driver?.code === CODIGO_POSTGRES_UNIQUE_VIOLATION) {
           throw new DatoDuplicadoException(
-            MENSAJES_DUPLICADO[driver.constraint] ?? 'Ya existe un registro con esos datos.',
+            MENSAJES_DUPLICADO[driver.constraint ?? ''] ?? 'Ya existe un registro con esos datos.',
           );
         }
         if (driver?.code === CODIGO_POSTGRES_CHECK_VIOLATION) {
           throw new DatoInvalidoException(
-            MENSAJES_INVALIDO[driver.constraint] ?? 'Algún dato no tiene un formato válido.',
+            MENSAJES_INVALIDO[driver.constraint ?? ''] ?? 'Algún dato no tiene un formato válido.',
           );
         }
         if (driver?.code === '22001') {

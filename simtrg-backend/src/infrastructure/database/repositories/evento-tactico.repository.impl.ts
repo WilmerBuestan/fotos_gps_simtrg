@@ -153,7 +153,7 @@ export class EventoTacticoRepositoryImpl implements IEventoTacticoRepository {
       WHERE 1=1
     `;
 
-    const params: any[] = [GRID_SIZE];
+    const params: unknown[] = [GRID_SIZE];
     let paramIdx = 2;
 
     if (filtro?.desde) {
@@ -180,7 +180,7 @@ export class EventoTacticoRepositoryImpl implements IEventoTacticoRepository {
 
     const rows = await this.dataSource.query(query, params);
 
-    return rows.map((row: any) => ({
+    return rows.map((row: Record<string, string>) => ({
       latitud: parseFloat(row.latitud),
       longitud: parseFloat(row.longitud),
       peso: parseInt(row.peso, 10),

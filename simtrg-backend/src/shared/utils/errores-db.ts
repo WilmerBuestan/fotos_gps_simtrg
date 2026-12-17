@@ -21,8 +21,8 @@ export function traducirErrorDb(
   mensajes: Record<string, string> = {},
 ): never {
   if (error instanceof QueryFailedError) {
-    const driver = (error as any).driverError ?? error;
-    const mensaje = mensajes[driver?.constraint];
+    const driver = (error as QueryFailedError & { driverError?: { code?: string; constraint?: string } }).driverError ?? error;
+    const mensaje = mensajes[driver?.constraint ?? ''];
     switch (driver?.code) {
       case '23505':
         throw new ConflictException(mensaje ?? 'Ya existe un registro con esos datos.');

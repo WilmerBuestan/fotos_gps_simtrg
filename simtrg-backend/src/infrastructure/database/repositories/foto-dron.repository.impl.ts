@@ -124,7 +124,7 @@ export class FotoDronRepositoryImpl implements IFotoDronRepository {
       WHERE latitud IS NOT NULL AND longitud IS NOT NULL
     `
 
-    const params: any[] = [GRID_SIZE]
+    const params: unknown[] = [GRID_SIZE]
     let paramIdx = 2
 
     if (filtro?.desde) {
@@ -147,7 +147,7 @@ export class FotoDronRepositoryImpl implements IFotoDronRepository {
 
     const rows = await this.dataSource.query(query, params)
 
-    return rows.map((row: any) => ({
+    return rows.map((row: Record<string, string>) => ({
       latitud: parseFloat(row.latitud),
       longitud: parseFloat(row.longitud),
       peso: parseInt(row.peso, 10),

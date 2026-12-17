@@ -25,6 +25,25 @@ import {
   DatoDuplicadoException,
   UsuarioSinRolException,
 } from '../../../core/domain/exceptions/domain.exceptions';
+import {
+  EventoNoEncontradoException,
+  TipoActividadNoEncontradoException,
+  TipoActividadYaExisteException,
+  SinPermisosParaEditarException,
+  SinPermisosParaEliminarException,
+} from '../../../core/domain/exceptions/eventos.exceptions';
+import { CoordenadasYaAsignadasException } from '../../../core/domain/exceptions/foto-dron.exceptions';
+
+// MS2 (fotos) y MS3 (eventos): excepción de dominio → estado HTTP.
+// Sin esta tabla caían todas en 400 (hallazgo de las pruebas e2e).
+const ESTADOS_FOTOS_EVENTOS: Array<[new (...args: never[]) => DomainException, HttpStatus]> = [
+  [EventoNoEncontradoException, HttpStatus.NOT_FOUND],
+  [TipoActividadNoEncontradoException, HttpStatus.NOT_FOUND],
+  [TipoActividadYaExisteException, HttpStatus.CONFLICT],
+  [SinPermisosParaEditarException, HttpStatus.FORBIDDEN],
+  [SinPermisosParaEliminarException, HttpStatus.FORBIDDEN],
+  [CoordenadasYaAsignadasException, HttpStatus.CONFLICT],
+];
 
 @Catch(DomainException)
 export class DomainExceptionFilter implements ExceptionFilter {
@@ -80,6 +99,10 @@ export class DomainExceptionFilter implements ExceptionFilter {
     }
     if (exception instanceof UsuarioSinRolException) {
       return HttpStatus.FORBIDDEN;
+    }
+    const mapeo = ESTADOS_FOTOS_EVENTOS.find(([clase]) => exception instanceof clase);
+    if (mapeo) {
+      return mapeo[1];
     }
     return HttpStatus.BAD_REQUEST;
   }

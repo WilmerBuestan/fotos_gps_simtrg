@@ -1,0 +1,162 @@
+# ============================================================
+# CI - SIMTRG Backend (NestJS + PostgreSQL/PostGIS)
+# Flujo de ramas: desarrollo → PR a pruebas → PR a main
+#
+#  1. analisis-y-unitarias   ESLint + pruebas unitarias MS1/MS2/MS3
+#                            con cobertura (meta 80 %) + build
+#  2. integracion-ms1        Identidad y Acceso contra PostgreSQL real
+#  3. funcionales-ms2-ms3    Pruebas HTTP (e2e) de Fotos georreferenciadas,
+#                            Eventos tácticos, Identidad y Auditoría
+#
+# La base de pruebas es un contenedor temporal del runner: nunca se
+# conecta a la base de producción. Su clave es el secreto
+# DB_TEST_PASSWORD (Settings → Secrets and variables → Actions).
+# El módulo de bodega (Gestor de Drones) está bloqueado: no se prueba.
+# ============================================================
+name: CI - SIMTRG Backend
+
+on:
+  push:
+    branches: [desarrollo, pruebas, main]
+  pull_request:
+    branches: [pruebas, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  analisis-y-unitarias:
+    name: Análisis estático y pruebas unitarias
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: simtrg-backend
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: simtrg-backend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Análisis estático con ESLint
+        run: npm run lint
+
+      - name: Pruebas unitarias MS1, MS2 y MS3 con cobertura (umbral 80 %)
+        run: npm run test:cov
+
+      - name: Compilar backend NestJS
+        run: npm run build
+
+      - name: Guardar reporte de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-unitarias
+          path: simtrg-backend/coverage/
+          if-no-files-found: warn
+
+  integracion-ms1:
+    name: Integración MS1 con PostgreSQL/PostGIS
+    needs: analisis-y-unitarias
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: simtrg-backend
+    env:
+      DB_TEST_HOST: 127.0.0.1
+      DB_TEST_PORT: '5436'
+      DB_TEST_USERNAME: simtrg_test
+      DB_TEST_DATABASE: simtrg_test_db
+      DB_TEST_PASSWORD: ${{ secrets.DB_TEST_PASSWORD }}
+    services:
+      postgres:
+        image: postgis/postgis:15-3.4-alpine
+        env:
+          POSTGRES_USER: simtrg_test
+          POSTGRES_PASSWORD: ${{ secrets.DB_TEST_PASSWORD }}
+          POSTGRES_DB: simtrg_test_db
+        ports:
+          - 5436:5432
+        options: >-
+          --health-cmd "pg_isready -U simtrg_test -d simtrg_test_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: simtrg-backend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Crear el esquema con las migraciones
+        run: npm run db:test:migrar
+
+      - name: Pruebas de integración (Persona, Rol, UsuarioRol)
+        run: npm run test:integration
+
+  funcionales-ms2-ms3:
+    name: Pruebas funcionales HTTP (MS1–MS4)
+    needs: integracion-ms1
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: simtrg-backend
+    env:
+      DB_TEST_HOST: 127.0.0.1
+      DB_TEST_PORT: '5436'
+      DB_TEST_USERNAME: simtrg_test
+      DB_TEST_DATABASE: simtrg_test_db
+      DB_TEST_PASSWORD: ${{ secrets.DB_TEST_PASSWORD }}
+      JWT_SECRET: ci_jwt_exclusivo_para_pruebas_simtrg_2026
+    services:
+      postgres:
+        image: postgis/postgis:15-3.4-alpine
+        env:
+          POSTGRES_USER: simtrg_test
+          POSTGRES_PASSWORD: ${{ secrets.DB_TEST_PASSWORD }}
+          POSTGRES_DB: simtrg_test_db
+        ports:
+          - 5436:5432
+        options: >-
+          --health-cmd "pg_isready -U simtrg_test -d simtrg_test_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: simtrg-backend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Crear el esquema con las migraciones
+        run: npm run db:test:migrar
+
+      - name: Pruebas HTTP de Fotos (MS2), Eventos (MS3), Identidad (MS1) y Auditoría (MS4)
+        run: npm run test:e2e

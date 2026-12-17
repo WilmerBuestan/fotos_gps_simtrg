@@ -42,7 +42,11 @@ async function main() {
   await cliente.end();
 
   console.log(`Migrando ${env.DB_USERNAME}@${env.DB_HOST}:${env.DB_PORT}/${env.DB_DATABASE} ...`);
-  const r = spawnSync('npm', ['run', 'migration:run'], { env, stdio: 'inherit', shell: process.platform === 'win32' });
+  // Se ejecuta la CLI de TypeORM con el mismo Node (ruta absoluta), sin buscar
+  // ejecutables en el PATH: equivale a npm run migration:run.
+  const backend = path.join(__dirname, '..');
+  const cli = path.join(backend, 'node_modules', 'typeorm', 'cli-ts-node-commonjs.js');
+  const r = spawnSync(process.execPath, [cli, 'migration:run', '-d', 'src/infrastructure/config/typeorm.config.ts'], { cwd: backend, env, stdio: 'inherit' });
   process.exit(r.status ?? 1);
 }
 

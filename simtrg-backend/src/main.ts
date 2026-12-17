@@ -43,4 +43,7 @@ async function bootstrap() {
   console.log(`🔒 Entorno: ${process.env.NODE_ENV || 'development'}`)
 }
 
-bootstrap()
+bootstrap().catch((error: unknown) => {
+  console.error('No se pudo iniciar el backend de SIMTRG:', error)
+  process.exit(1)
+})

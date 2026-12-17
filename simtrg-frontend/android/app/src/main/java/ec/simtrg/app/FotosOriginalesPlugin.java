@@ -130,29 +130,16 @@ public class FotosOriginalesPlugin extends Plugin {
         String nombre = nombreDe(resolver, uri);
         String tipo = resolver.getType(uri);
 
-        InputStream entrada = null;
-        boolean original = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q; // antes de Android 10 no se borraba el GPS
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && permisoUbicacion) {
-            try {
-                Uri media = MediaStore.getMediaUri(getContext(), uri);
-                if (media != null) {
-                    entrada = resolver.openInputStream(MediaStore.setRequireOriginal(media));
-                    original = entrada != null;
-                }
-            } catch (Exception e) {
-                Logger.warn(TAG, "No se obtuvo la foto original de " + uri + ": " + e.getMessage());
-                entrada = null;
-                original = false;
-            }
-        }
-        if (entrada == null) entrada = resolver.openInputStream(uri);
-        if (entrada == null) throw new IOException("Android no entregó el contenido de la foto");
-
+        // Antes de Android 10 el sistema no borraba el GPS: el archivo normal ya es el original.
+        boolean original = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q;
         File destino = new File(carpeta, System.nanoTime() + "_" + nombre.replaceAll("[^A-Za-z0-9._-]", "_"));
-        try (InputStream origen = entrada; OutputStream salida = new FileOutputStream(destino)) {
-            byte[] bloque = new byte[64 * 1024];
-            int leidos;
-            while ((leidos = origen.read(bloque)) > 0) salida.write(bloque, 0, leidos);
+
+        if (!original && permisoUbicacion) {
+            Uri media = uriOriginal(uri);
+            original = media != null && copiarDesde(resolver, media, destino);
+        }
+        if (!original && !copiarDesde(resolver, uri, destino)) {
+            throw new IOException("Android no entregó el contenido de la foto");
         }
 
         JSObject foto = new JSObject();
@@ -162,6 +149,34 @@ public class FotosOriginalesPlugin extends Plugin {
         foto.put("tamano", destino.length());
         foto.put("original", original);
         return foto;
+    }
+
+    /** URI de MediaStore que entrega la foto sin borrarle la ubicación (Android 10+). */
+    private Uri uriOriginal(Uri uri) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null;
+        try {
+            Uri media = MediaStore.getMediaUri(getContext(), uri);
+            return media != null ? MediaStore.setRequireOriginal(media) : null;
+        } catch (IllegalArgumentException | SecurityException e) {
+            Logger.warn(TAG, "Sin versión original para " + uri + ": " + e.getMessage());
+            return null;
+        }
+    }
+
+    /** Copia el contenido de la URI al destino; devuelve false si no se pudo leer. */
+    private static boolean copiarDesde(ContentResolver resolver, Uri uri, File destino) throws IOException {
+        try (InputStream origen = resolver.openInputStream(uri)) {
+            if (origen == null) return false;
+            try (OutputStream salida = new FileOutputStream(destino)) {
+                byte[] bloque = new byte[64 * 1024];
+                int leidos;
+                while ((leidos = origen.read(bloque)) > 0) salida.write(bloque, 0, leidos);
+            }
+            return true;
+        } catch (SecurityException e) {
+            Logger.warn(TAG, "Sin acceso a " + uri + ": " + e.getMessage());
+            return false;
+        }
     }
 
     private static String nombreDe(ContentResolver resolver, Uri uri) {
@@ -179,7 +194,7 @@ public class FotosOriginalesPlugin extends Plugin {
     /** Borra las copias de la selección anterior para no llenar la caché. */
     private static void vaciar(File carpeta) {
         if (!carpeta.exists()) {
-            carpeta.mkdirs();
+            if (!carpeta.mkdirs()) Logger.warn(TAG, "No se pudo crear " + carpeta.getName());
             return;
         }
         File[] archivos = carpeta.listFiles();

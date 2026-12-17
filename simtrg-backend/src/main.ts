@@ -1,4 +1,5 @@
 import { NestFactory } from '@nestjs/core'
+import { ValidationPipe } from '@nestjs/common'
 import { AppModule } from './app.module'
 import { join } from 'path'
 import { NestExpressApplication } from '@nestjs/platform-express'
@@ -20,6 +21,18 @@ async function bootstrap() {
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     credentials: true, // Permitir envío de cookies/tokens de sesión
   })
+
+  // Validación global de DTOs (class-validator):
+  //  - whitelist: descarta propiedades que el DTO no declara.
+  //  - transform: convierte el body/query a la clase del DTO y aplica
+  //    @Type(() => Number) y valores por defecto (p. ej. page = 1).
+  // Un DTO inválido responde HTTP 400 con el detalle de cada campo.
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+    }),
+  )
 
   const apiPrefix = '/api/v1'
   app.setGlobalPrefix(apiPrefix)

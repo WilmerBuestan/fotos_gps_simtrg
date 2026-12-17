@@ -12,6 +12,9 @@ import { EventosModule } from './infrastructure/http/modules/eventos.module';
 import { LogsModule } from './infrastructure/http/modules/logs.module';
 import { AiModule } from './infrastructure/http/modules/ai.module';
 import { DronesFisicosModule } from './infrastructure/http/modules/drones-fisicos.module';
+import { PersonaModule } from './persona/persona.module';
+import { RolModule } from './rol/rol.module';
+import { UsuarioRolModule } from './usuario-rol/usuario-rol.module';
 import { AuditoriaInterceptor } from './infrastructure/http/interceptors/auditoria.interceptor';
 import { DomainExceptionFilter } from './infrastructure/http/filters/domain-exception.filter';
 import { AppController } from './app.controller';
@@ -29,6 +32,10 @@ import { AppController } from './app.controller';
     LogsModule,
     AiModule,
     DronesFisicosModule,
+    // CRUD de identidad (estructura nest g resource)
+    PersonaModule,
+    RolModule,
+    UsuarioRolModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

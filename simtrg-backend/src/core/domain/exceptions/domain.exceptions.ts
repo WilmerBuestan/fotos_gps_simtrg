@@ -66,3 +66,27 @@ export class UsuarioConRegistrosAsociadosException extends DomainException {
     this.name = 'UsuarioConRegistrosAsociadosException';
   }
 }
+
+// Violación de una restricción UNIQUE (cédula, correo, tarjeta RFID...).
+export class DatoDuplicadoException extends DomainException {
+  constructor(mensaje: string) {
+    super(mensaje);
+    this.name = 'DatoDuplicadoException';
+  }
+}
+
+// Violación de una restricción CHECK (formato de cédula, correo...).
+export class DatoInvalidoException extends DomainException {
+  constructor(mensaje: string) {
+    super(mensaje);
+    this.name = 'DatoInvalidoException';
+  }
+}
+
+// Cuenta sin ningún rol del sistema activo en usuario_rol.
+export class UsuarioSinRolException extends DomainException {
+  constructor() {
+    super('La cuenta no tiene ningún rol asignado. Contacte al Administrador.');
+    this.name = 'UsuarioSinRolException';
+  }
+}

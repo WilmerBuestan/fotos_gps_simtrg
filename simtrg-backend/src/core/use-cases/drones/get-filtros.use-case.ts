@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { IFotoDronRepository } from '../../domain/repositories/foto-dron.repository'
+import { FotoDronDomain } from '../../domain/entities/foto-dron.entity'
 
 @Injectable()
 export class GetFiltrosUseCase {
@@ -15,7 +16,7 @@ export class GetFiltrosUseCase {
     return { provincias, fechas, operadores }
   }
 
-  private extraerProvincias(fotos: any[]): string[] {
+  private extraerProvincias(fotos: FotoDronDomain[]): string[] {
     const provinciasCandidatas = new Set<string>()
 
     fotos.forEach(foto => {
@@ -25,7 +26,7 @@ export class GetFiltrosUseCase {
     return Array.from(provinciasCandidatas).sort()
   }
 
-  private extraerFechas(fotos: any[]): string[] {
+  private extraerFechas(fotos: FotoDronDomain[]): string[] {
     const fechasSet = new Set<string>()
     fotos.forEach(foto => {
       const fecha = new Date(foto.fechaCaptura || foto.createdAt).toLocaleDateString('es-EC')
@@ -34,7 +35,7 @@ export class GetFiltrosUseCase {
     return Array.from(fechasSet).sort().reverse()
   }
 
-  private extraerOperadores(fotos: any[]): string[] {
+  private extraerOperadores(fotos: FotoDronDomain[]): string[] {
     const operadoresSet = new Set<string>()
     fotos.forEach(foto => {
       if (foto.operadorId) operadoresSet.add(foto.operadorId)

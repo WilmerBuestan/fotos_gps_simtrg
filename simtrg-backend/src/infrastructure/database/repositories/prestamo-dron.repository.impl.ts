@@ -6,15 +6,15 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull } from 'typeorm';
-import { v4 as uuidv4 } from 'uuid';
+import { uuidv7 } from '../../../shared/utils/uuid-v7';
 import {
   IPrestamoDronRepository,
   CreatePrestamoDronDto,
   FiltroPrestamosDto,
 } from '../../../core/domain/repositories/prestamo-dron.repository';
 import { PrestamoDronDomain } from '../../../core/domain/entities/prestamo-dron.entity';
-import { formatearNombreCompleto } from '../../../core/domain/entities/usuario.entity';
 import { PrestamoDronOrmEntity } from '../entities/prestamo-dron.orm-entity';
+import { nombreCompletoUsuarioOrm } from '../entities/usuario.orm-entity';
 
 @Injectable()
 export class PrestamoDronRepositoryImpl implements IPrestamoDronRepository {
@@ -35,14 +35,14 @@ export class PrestamoDronRepositoryImpl implements IPrestamoDronRepository {
       orm.observaciones,
       orm.createdAt,
       orm.dron?.codigoInterno,
-      orm.usuarioSalida ? formatearNombreCompleto(orm.usuarioSalida.grado, orm.usuarioSalida.apellido, orm.usuarioSalida.nombre) : undefined,
-      orm.usuarioEntrada ? formatearNombreCompleto(orm.usuarioEntrada.grado, orm.usuarioEntrada.apellido, orm.usuarioEntrada.nombre) : undefined,
+      nombreCompletoUsuarioOrm(orm.usuarioSalida),
+      nombreCompletoUsuarioOrm(orm.usuarioEntrada),
     );
   }
 
   async create(data: CreatePrestamoDronDto): Promise<PrestamoDronDomain> {
     const orm = this.repo.create({
-      id: uuidv4(),
+      id: uuidv7(),
       dronId: data.dronId,
       usuarioSalidaId: data.usuarioSalidaId,
       fechaSalida: new Date(),
@@ -52,7 +52,7 @@ export class PrestamoDronRepositoryImpl implements IPrestamoDronRepository {
     const saved = await this.repo.save(orm);
     const withRelations = await this.repo.findOne({
       where: { id: saved.id },
-      relations: ['dron', 'usuarioSalida'],
+      relations: ['dron', 'usuarioSalida', 'usuarioSalida.persona'],
     });
     return this.toDomain(withRelations!);
   }
@@ -60,7 +60,7 @@ export class PrestamoDronRepositoryImpl implements IPrestamoDronRepository {
   async findById(id: string): Promise<PrestamoDronDomain | null> {
     const orm = await this.repo.findOne({
       where: { id },
-      relations: ['dron', 'usuarioSalida', 'usuarioEntrada'],
+      relations: ['dron', 'usuarioSalida', 'usuarioSalida.persona', 'usuarioEntrada', 'usuarioEntrada.persona'],
     });
     return orm ? this.toDomain(orm) : null;
   }
@@ -68,7 +68,7 @@ export class PrestamoDronRepositoryImpl implements IPrestamoDronRepository {
   async findPrestamoEnCurso(dronId: string): Promise<PrestamoDronDomain | null> {
     const orm = await this.repo.findOne({
       where: { dronId, fechaEntrada: IsNull() },
-      relations: ['dron', 'usuarioSalida'],
+      relations: ['dron', 'usuarioSalida', 'usuarioSalida.persona'],
       order: { fechaSalida: 'DESC' },
     });
     return orm ? this.toDomain(orm) : null;
@@ -86,7 +86,7 @@ export class PrestamoDronRepositoryImpl implements IPrestamoDronRepository {
     });
     const updated = await this.repo.findOne({
       where: { id },
-      relations: ['dron', 'usuarioSalida', 'usuarioEntrada'],
+      relations: ['dron', 'usuarioSalida', 'usuarioSalida.persona', 'usuarioEntrada', 'usuarioEntrada.persona'],
     });
     return this.toDomain(updated!);
   }
@@ -96,7 +96,9 @@ export class PrestamoDronRepositoryImpl implements IPrestamoDronRepository {
       .createQueryBuilder('prestamo')
       .leftJoinAndSelect('prestamo.dron', 'dron')
       .leftJoinAndSelect('prestamo.usuarioSalida', 'usuarioSalida')
+      .leftJoinAndSelect('usuarioSalida.persona', 'personaSalida')
       .leftJoinAndSelect('prestamo.usuarioEntrada', 'usuarioEntrada')
+      .leftJoinAndSelect('usuarioEntrada.persona', 'personaEntrada')
       .orderBy('prestamo.fechaSalida', 'DESC');
 
     if (filtro?.dronId) {

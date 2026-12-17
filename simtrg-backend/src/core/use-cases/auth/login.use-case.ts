@@ -12,7 +12,9 @@ import { IGeografiaRepository } from '../../domain/repositories/geografia.reposi
 import {
   CredencialesInvalidasException,
   UsuarioInactivoException,
+  UsuarioSinRolException,
 } from '../../domain/exceptions/domain.exceptions';
+import { RolUsuario } from '../../domain/entities/usuario.entity';
 import { JwtPayload } from '../../../shared/types/jwt-payload.type';
 import { RegistrarLogUseCase } from '../auditoria/registrar-log.use-case';
 import { TipoEventoAuditoria } from '../../domain/entities/auditoria-log.entity';
@@ -32,6 +34,7 @@ export interface LoginOutputDto {
     nombreCompleto: string;
     username: string;
     rol: string;
+    roles: string[];
   };
 }
 
@@ -68,6 +71,12 @@ export class LoginUseCase {
       throw new CredencialesInvalidasException();
     }
 
+    // 3b. Debe tener al menos un rol del sistema activo (usuario_rol)
+    const rol = usuario.rol;
+    if (!rol) {
+      throw new UsuarioSinRolException();
+    }
+
     // 4. Registrar último acceso y (si hay coordenadas) última ubicación
     usuario.registrarAcceso();
 
@@ -85,6 +94,7 @@ export class LoginUseCase {
     }
 
     await this.usuarioRepository.update(usuario.id, {
+      actorId: usuario.id,
       ultimoAcceso: usuario.ultimoAcceso,
       ...(input.latitud != null &&
         input.longitud != null && {
@@ -114,7 +124,8 @@ export class LoginUseCase {
     const payload: JwtPayload = {
       sub: usuario.id,
       username: usuario.username,
-      rol: usuario.rol,
+      rol,
+      roles: usuario.roles as RolUsuario[],
     };
 
     const accessToken = this.jwtService.sign(payload);
@@ -126,6 +137,7 @@ export class LoginUseCase {
         nombreCompleto: usuario.nombreCompleto,
         username: usuario.username,
         rol: usuario.rol,
+        roles: usuario.roles,
       },
     };
   }

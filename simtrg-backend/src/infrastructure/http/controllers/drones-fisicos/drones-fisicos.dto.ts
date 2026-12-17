@@ -13,6 +13,7 @@ import {
   MaxLength,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import { EstadoDronFisico } from '../../../../core/domain/entities/dron-fisico.entity';
 import { PrioridadTarea } from '../../../../core/domain/entities/tarea-mantenimiento.entity';
 
@@ -30,16 +31,16 @@ export class CrearDronFisicoDto {
   modelo: string;
 
   @ApiProperty({ example: 'DJI' })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @MaxLength(100)
-  marca: string;
+  marca?: string;
 
   @ApiProperty({ example: 'RTK v2' })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @MaxLength(100)
-  version: string;
+  version?: string;
 
   @ApiPropertyOptional({ example: '0B7F1A22', description: 'UID de la tarjeta RFID del dron' })
   @IsOptional()
@@ -209,6 +210,8 @@ export class FiltroTareasMantenimientoQueryDto {
 
   @ApiPropertyOptional({ description: 'Si es true, incluye también las completadas (por defecto solo pendientes)' })
   @IsOptional()
+  // En el query string llega como texto ("true"/"false").
+  @Transform(({ value }) => value === true || value === 'true')
   @IsBoolean()
   incluirCompletadas?: boolean;
 }

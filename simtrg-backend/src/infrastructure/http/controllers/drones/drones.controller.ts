@@ -13,6 +13,7 @@ import {
   Param,
   Body,
   Query,
+  ParseUUIDPipe,
 } from '@nestjs/common'
 import { FilesInterceptor } from '@nestjs/platform-express'
 import {
@@ -55,8 +56,13 @@ export class DronesController {
     private readonly generarHeatmapFotosUseCase: GenerarHeatmapFotosUseCase,
   ) {}
 
+  // Antes era pública y exponía los IDs de los operadores: ahora exige
+  // sesión con los mismos roles que el listado de fotos.
   @Get('filtros')
-  @ApiOperation({ summary: 'Obtener filtros disponibles (sin autenticación)' })
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RolUsuario.OPERADOR, RolUsuario.SUPERVISOR, RolUsuario.ADMINISTRADOR)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Obtener filtros disponibles (provincias, fechas, operadores)' })
   async getFiltros() {
     return this.getFiltrosUseCase.execute()
   }
@@ -123,8 +129,9 @@ export class DronesController {
     @UploadedFiles() archivos: Express.Multer.File[],
     @UsuarioActual() user: JwtPayload,
   ) {
+    // Sin archivos, multer entrega undefined: el caso de uso responde 400.
     return this.bulkUploadUseCase.execute(
-      archivos.map((f) => ({
+      (archivos ?? []).map((f) => ({
         originalname: f.originalname,
         filename: f.filename,
         path: f.path,
@@ -173,7 +180,7 @@ export class DronesController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Asignar coordenadas manuales a una foto sin GPS' })
   async asignarCoordenadas(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: AsignarCoordenadasDto,
     @UsuarioActual() user: JwtPayload,
   ) {
@@ -185,7 +192,7 @@ export class DronesController {
   @Roles(RolUsuario.OPERADOR, RolUsuario.ADMINISTRADOR)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Eliminar una foto de dron' })
-  async remove(@Param('id') id: string, @UsuarioActual() user: JwtPayload) {
+  async remove(@Param('id', ParseUUIDPipe) id: string, @UsuarioActual() user: JwtPayload) {
     return this.obtenerFotosUseCase.deleteById(id, user)
   }
 }

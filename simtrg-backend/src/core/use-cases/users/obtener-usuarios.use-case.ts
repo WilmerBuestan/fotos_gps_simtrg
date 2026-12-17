@@ -5,6 +5,7 @@
 
 import { Injectable, Inject } from '@nestjs/common';
 import { IUsuarioRepository } from '../../domain/repositories/usuario.repository';
+import { UsuarioDomain } from '../../domain/entities/usuario.entity';
 import { UsuarioNoEncontradoException } from '../../domain/exceptions/domain.exceptions';
 
 export interface UsuarioResponseDto {
@@ -13,7 +14,9 @@ export interface UsuarioResponseDto {
   apellido: string;
   nombreCompleto: string;
   username: string;
-  rol: string;
+  rol: string | null;
+  roles: string[];
+  estadoCuenta: string;
   activo: boolean;
   ultimoAcceso: Date | undefined;
   createdAt: Date;
@@ -26,9 +29,12 @@ export interface UsuarioResponseDto {
   tagRfid: string | undefined;
   foto: string | undefined;
   grado: string | undefined;
-  fechaNacimiento: Date | undefined;
+  fechaNacimiento: string | undefined;
   cedula: string | undefined;
   chapa: string | undefined;
+  correo: string | undefined;
+  telefono: string | undefined;
+  seccion: string | undefined;
 }
 
 @Injectable()
@@ -51,7 +57,7 @@ export class ObtenerUsuariosUseCase {
     return this.toResponse(usuario);
   }
 
-  private toResponse(usuario: any): UsuarioResponseDto {
+  private toResponse(usuario: UsuarioDomain): UsuarioResponseDto {
     return {
       id: usuario.id,
       nombre: usuario.nombre,
@@ -59,6 +65,8 @@ export class ObtenerUsuariosUseCase {
       nombreCompleto: usuario.nombreCompleto,
       username: usuario.username,
       rol: usuario.rol,
+      roles: usuario.roles,
+      estadoCuenta: usuario.estadoCuenta,
       activo: usuario.activo,
       ultimoAcceso: usuario.ultimoAcceso,
       createdAt: usuario.createdAt,
@@ -74,6 +82,9 @@ export class ObtenerUsuariosUseCase {
       fechaNacimiento: usuario.fechaNacimiento,
       cedula: usuario.cedula,
       chapa: usuario.chapa,
+      correo: usuario.correo,
+      telefono: usuario.telefono,
+      seccion: usuario.seccion,
     };
   }
 }

@@ -5,7 +5,6 @@
 // ============================================================
 
 import { Injectable, Inject, Logger } from '@nestjs/common';
-import * as path from 'path';
 import { IFotoDronRepository } from '../../domain/repositories/foto-dron.repository';
 import { IGeografiaRepository } from '../../domain/repositories/geografia.repository';
 import { ExifService } from '../../../infrastructure/services/exif.service';

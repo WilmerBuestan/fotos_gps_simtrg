@@ -25,9 +25,8 @@ export class LogsController {
   @ApiOperation({ summary: '[ADMIN] Listar logs de auditoría (paginado, filtrable)' })
   @ApiResponse({ status: 200, description: 'Página de logs de auditoría.' })
   async findAll(@Query() query: ObtenerLogsQueryDto) {
-    // No hay ValidationPipe global en el proyecto, por lo que los
-    // @Type(() => Number) del DTO no se aplican: page/limit llegan
-    // como string desde el query string y se convierten aquí.
+    // El ValidationPipe global ya convierte page/limit a número
+    // (@Type(() => Number)); se mantiene la conversión defensiva.
     const page = query.page ? Number(query.page) : 1;
     const limit = query.limit ? Math.min(Number(query.limit), 200) : 50;
     return this.obtenerLogsUseCase.execute({

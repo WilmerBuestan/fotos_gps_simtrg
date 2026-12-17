@@ -92,6 +92,14 @@ npm run migration:generate -- src/infrastructure/database/migrations/NombreMigra
 npm run migration:run
 ```
 
+## Pruebas y CI
+
+Hay análisis estático (ESLint), pruebas unitarias con cobertura mínima del 80 %, pruebas de integración contra PostgreSQL y pruebas funcionales HTTP por microservicio. Detalle completo en [`../GUIA_PRUEBAS_CI.md`](../GUIA_PRUEBAS_CI.md).
+
+```bash
+npm run lint && npm run test:cov && npm run test:integration && npm run test:e2e
+```
+
 ## Seguridad Implementada
 
 | Control | Implementación |

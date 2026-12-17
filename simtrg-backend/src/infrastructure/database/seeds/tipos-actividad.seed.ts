@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { v4 as uuidv4 } from 'uuid';
+import { uuidv7 } from '../../../shared/utils/uuid-v7';
 import { TipoActividadOrmEntity } from '../entities/tipo-actividad.orm-entity';
 
 const TIPOS_INICIALES = [
@@ -34,7 +34,7 @@ export class TiposActividadSeeder implements OnApplicationBootstrap {
 
     for (const tipo of TIPOS_INICIALES) {
       await this.repo.save({
-        id: uuidv4(),
+        id: uuidv7(),
         nombre: tipo.nombre,
         descripcion: tipo.descripcion,
         activo: true,

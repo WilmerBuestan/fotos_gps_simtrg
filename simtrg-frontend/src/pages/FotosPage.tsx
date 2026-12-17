@@ -54,7 +54,7 @@ useEffect(() => {
       console.error('Error loading provincias:', err)
     }
   }
-  loadProvincias()
+  void loadProvincias()
 }, [])
 
 
@@ -62,9 +62,9 @@ useEffect(() => {
 
 
   useEffect(() => {
-    cargarFotos()
-    cargarFiltros()
-    cargarOperadores()
+    void cargarFotos()
+    void cargarFiltros()
+    void cargarOperadores()
   }, [])
 
   const cargarFotos = async () => {
@@ -353,7 +353,7 @@ useEffect(() => {
               const lat = parseFloat((document.getElementById(`lat-${selectedFoto.id}`) as HTMLInputElement)?.value || '0')
               const lon = parseFloat((document.getElementById(`lon-${selectedFoto.id}`) as HTMLInputElement)?.value || '0')
               if (lat && lon) {
-                guardarCoordenadas(selectedFoto.id, lat, lon)
+                void guardarCoordenadas(selectedFoto.id, lat, lon)
               } else {
                 alert('Ingrese latitud y longitud válidas')
               }
@@ -386,7 +386,7 @@ useEffect(() => {
           onCerrar={() => setShowMapPicker(false)}
           onConfirmar={(lat, lon) => {
             setShowMapPicker(false)
-            guardarCoordenadas(selectedFoto.id, lat, lon)
+            void guardarCoordenadas(selectedFoto.id, lat, lon)
           }}
         />
       )}

@@ -78,7 +78,6 @@ export default function LoginPage({ onLogin }: { onLogin: (usuario: any) => void
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 disabled={loading}
-                autoFocus
                 required
               />
             </div>

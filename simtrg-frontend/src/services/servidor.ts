@@ -7,15 +7,22 @@ import { Capacitor } from '@capacitor/core'
 export const esApp = Capacitor.isNativePlatform()
 
 const CLAVE = 'simtrg.servidor'
-const POR_DEFECTO = import.meta.env.VITE_SERVIDOR || 'http://10.40.5.7:3000'
+// Sin esquema: normalizar() le pone http:// (el backend de la red local no tiene TLS).
+const POR_DEFECTO = import.meta.env.VITE_SERVIDOR || '10.40.5.7:3000'
 
 export function getServidor(): string {
   if (!esApp) return ''
-  return localStorage.getItem(CLAVE) || POR_DEFECTO
+  return localStorage.getItem(CLAVE) || normalizar(POR_DEFECTO)
+}
+
+/** Quita espacios y barras finales; agrega http:// si no trae esquema. */
+function normalizar(url: string): string {
+  let limpio = url.trim()
+  while (limpio.endsWith('/')) limpio = limpio.slice(0, -1)
+  if (limpio && !/^https?:\/\//i.test(limpio)) limpio = `http://${limpio}`
+  return limpio
 }
 
 export function setServidor(url: string): void {
-  let limpio = url.trim().replace(/\/+$/, '')
-  if (limpio && !/^https?:\/\//i.test(limpio)) limpio = `http://${limpio}`
-  localStorage.setItem(CLAVE, limpio)
+  localStorage.setItem(CLAVE, normalizar(url))
 }

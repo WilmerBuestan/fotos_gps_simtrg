@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import API from '../services/api'
 import { obtenerGeolocalizacion } from '../utils/geolocalizacion'
-import { esApp, getServidor, setServidor } from '../services/servidor'
+import { esApp, getServidor, setServidor as guardarServidor } from '../services/servidor'
 
 export default function LoginPage({ onLogin }: { onLogin: (usuario: any) => void }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [servidor, setServidorCampo] = useState(getServidor())
+  const [servidor, setServidor] = useState(getServidor())
 
   const handleSubmit = async (e: any) => {
     e.preventDefault()
@@ -16,7 +16,7 @@ export default function LoginPage({ onLogin }: { onLogin: (usuario: any) => void
     setError('')
 
     try {
-      if (esApp) setServidor(servidor)
+      if (esApp) guardarServidor(servidor)
       const { latitud, longitud } = await obtenerGeolocalizacion()
       const res = await API.post('/auth/login', { username, password, latitud, longitud })
       localStorage.setItem('token', res.data.accessToken)
@@ -61,9 +61,9 @@ export default function LoginPage({ onLogin }: { onLogin: (usuario: any) => void
                   autoCapitalize="none"
                   id="servidor"
                   value={servidor}
-                  onChange={(e) => setServidorCampo(e.target.value)}
+                  onChange={(e) => setServidor(e.target.value)}
                   disabled={loading}
-                  placeholder="http://10.40.5.7:3000"
+                  placeholder="10.40.5.7:3000"
                   required
                 />
               </div>

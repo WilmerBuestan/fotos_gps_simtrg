@@ -36,16 +36,18 @@ export default function DashboardPage() {
 
   const cargarDatos = useCallback(async () => {
     try {
-      const [fotosRes, eventosRes, usuariosRes] = await Promise.all([
+      // allSettled: un operador no puede listar usuarios (403) y eso no debe
+      // dejar vacío el dashboard; sin la lista, el operador sale como "Desconocido".
+      const [fotosRes, eventosRes, usuariosRes] = await Promise.allSettled([
         API.get('/drones'),
         API.get('/eventos'),
         API.get('/usuarios'),
       ])
-      setFotos(fotosRes.data || [])
-      setEventos(eventosRes.data || [])
-      setUsuarios(usuariosRes.data || [])
-    } catch (err) {
-      console.error('Error:', err)
+      if (fotosRes.status === 'fulfilled') setFotos(fotosRes.value.data || [])
+      else console.error('Error cargando fotos:', fotosRes.reason)
+      if (eventosRes.status === 'fulfilled') setEventos(eventosRes.value.data || [])
+      else console.error('Error cargando eventos:', eventosRes.reason)
+      if (usuariosRes.status === 'fulfilled') setUsuarios(usuariosRes.value.data || [])
     } finally {
       setLoading(false)
     }

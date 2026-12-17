@@ -1,8 +1,9 @@
-// Ruta relativa: el proxy de Vite (ver vite.config.ts) reenvía /uploads
-// al backend. Funciona igual en localhost, por túnel o por IP de red local.
-const API_HOST = ''
+import { getServidor } from '../services/servidor'
 
+// En el navegador la ruta es relativa: el proxy de Vite (ver vite.config.ts)
+// reenvía /uploads al backend. En la app Android se antepone la dirección
+// del servidor configurada (ver services/servidor.ts).
 export function getImageUrl(ruta?: string | null): string | null {
   if (!ruta) return null
-  return `${API_HOST}${ruta.replace('/app/uploads', '/uploads')}`
+  return `${getServidor()}${ruta.replace('/app/uploads', '/uploads')}`
 }

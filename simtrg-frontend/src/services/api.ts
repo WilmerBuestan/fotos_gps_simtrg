@@ -1,12 +1,15 @@
 import axios from 'axios'
+import { getServidor } from './servidor'
 
-// Ruta relativa: el proxy de Vite (ver vite.config.ts) reenvía /api al
-// backend. Funciona igual en localhost, por túnel o por IP de red local.
+// En el navegador la ruta es relativa: el proxy de Vite (ver vite.config.ts)
+// reenvía /api al backend. En la app Android se antepone la dirección del
+// servidor configurada (ver servidor.ts).
 const API = axios.create({
   baseURL: '/api/v1',
 })
 
 API.interceptors.request.use((config) => {
+  config.baseURL = `${getServidor()}/api/v1`
   const token = localStorage.getItem('token')
   if (token) {
     config.headers.Authorization = `Bearer ${token}`

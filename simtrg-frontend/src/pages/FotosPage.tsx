@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import API from '../services/api'
 import { getImageUrl } from '../utils/media'
+import { esApp } from '../services/servidor'
+import { seleccionarFotosOriginales } from '../services/fotosOriginales'
 import MapaSelectorModal from '../components/MapaSelectorModal'
 import { useTheme } from '../contexts/ThemeContext'
 
@@ -101,6 +103,24 @@ useEffect(() => {
 
   const handleFileSelect = (e: any) => {
     setSelectedFiles(Array.from(e.target.files || []))
+  }
+
+  // App Android: el selector nativo entrega las fotos originales con su GPS.
+  const handleSeleccionNativa = async (e: any) => {
+    e.preventDefault()
+    try {
+      const { archivos, sinOriginal, permisoUbicacion } = await seleccionarFotosOriginales()
+      setSelectedFiles((prev) => [...prev, ...archivos])
+      if (sinOriginal > 0) {
+        alert(
+          permisoUbicacion
+            ? `${sinOriginal} foto(s) no se pudieron leer como originales: se subirán sin GPS y podrás asignar sus coordenadas.`
+            : 'Sin el permiso de "ubicación de fotos", Android borra el GPS. Actívalo en Ajustes → Aplicaciones → SIMTRG → Permisos.',
+        )
+      }
+    } catch (err: any) {
+      if (err?.message !== 'cancelado') alert(`No se pudieron leer las fotos: ${err?.message || err}`)
+    }
   }
 
   const handleDrop = (e: any) => {
@@ -222,7 +242,7 @@ useEffect(() => {
 
       <div className="card animate-in" onDragOver={handleDrop} onDrop={handleDrop} style={{ border: `2px dashed #58a6ff`, padding: '30px', marginBottom: '20px', textAlign: 'center', backgroundColor: colors.bgCard, cursor: 'pointer' }}>
         <input type="file" multiple accept="image/jpeg,image/png" onChange={handleFileSelect} id="file-input" style={{ display: 'none' }} />
-        <label htmlFor="file-input" style={{ cursor: 'pointer', display: 'block' }}>
+        <label htmlFor="file-input" onClick={esApp ? handleSeleccionNativa : undefined} style={{ cursor: 'pointer', display: 'block' }}>
           <div style={{ fontSize: '32px', marginBottom: '10px' }}>📁</div>
           <p style={{ color: colors.text, fontWeight: 'bold', margin: '0 0 5px 0' }}>Arrastra fotos aquí o haz clic</p>
           <p style={{ color: colors.textSecondary, fontSize: '12px', margin: '0' }}>JPG, PNG (máx 50MB)</p>

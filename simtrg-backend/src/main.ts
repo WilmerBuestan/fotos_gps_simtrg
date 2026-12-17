@@ -16,6 +16,8 @@ async function bootstrap() {
   app.enableCors({
     origin: [
       'http://localhost:5173',          // Frontend local normal
+      'http://localhost',               // App Android (Capacitor, androidScheme http)
+      'https://localhost',              // App Android (Capacitor, esquema https)
       /^https:\/\/.*\.devtunnels\.ms$/  // Cualquier túnel dinámico de VS Code
     ],
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',

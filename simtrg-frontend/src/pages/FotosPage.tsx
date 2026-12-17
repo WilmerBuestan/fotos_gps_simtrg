@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type MouseEvent } from 'react'
 import API from '../services/api'
 import { getImageUrl } from '../utils/media'
 import { esApp } from '../services/servidor'
@@ -106,7 +106,7 @@ useEffect(() => {
   }
 
   // App Android: el selector nativo entrega las fotos originales con su GPS.
-  const handleSeleccionNativa = async (e: any) => {
+  const handleSeleccionNativa = async (e: MouseEvent<HTMLInputElement>) => {
     e.preventDefault()
     try {
       const { archivos, sinOriginal, permisoUbicacion } = await seleccionarFotosOriginales()
@@ -241,8 +241,8 @@ useEffect(() => {
       <p style={{ color: colors.textSecondary, marginTop: '0', marginBottom: '20px' }}>Gestiona fotos georeferenciadas</p>
 
       <div className="card animate-in" onDragOver={handleDrop} onDrop={handleDrop} style={{ border: `2px dashed #58a6ff`, padding: '30px', marginBottom: '20px', textAlign: 'center', backgroundColor: colors.bgCard, cursor: 'pointer' }}>
-        <input type="file" multiple accept="image/jpeg,image/png" onChange={handleFileSelect} id="file-input" style={{ display: 'none' }} />
-        <label htmlFor="file-input" onClick={esApp ? handleSeleccionNativa : undefined} style={{ cursor: 'pointer', display: 'block' }}>
+        <input type="file" multiple accept="image/jpeg,image/png" onChange={handleFileSelect} onClick={esApp ? handleSeleccionNativa : undefined} id="file-input" style={{ display: 'none' }} />
+        <label htmlFor="file-input" style={{ cursor: 'pointer', display: 'block' }}>
           <div style={{ fontSize: '32px', marginBottom: '10px' }}>📁</div>
           <p style={{ color: colors.text, fontWeight: 'bold', margin: '0 0 5px 0' }}>Arrastra fotos aquí o haz clic</p>
           <p style={{ color: colors.textSecondary, fontSize: '12px', margin: '0' }}>JPG, PNG (máx 50MB)</p>

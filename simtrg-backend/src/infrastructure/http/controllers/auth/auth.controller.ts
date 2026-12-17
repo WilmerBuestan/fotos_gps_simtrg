@@ -14,6 +14,7 @@ import {
   ApiResponse,
   ApiBearerAuth,
 } from '@nestjs/swagger';
+import { Request } from 'express';
 import { LoginUseCase } from '../../../../core/use-cases/auth/login.use-case';
 import { LogoutUseCase } from '../../../../core/use-cases/auth/logout.use-case';
 import { LoginDto, LogoutDto } from './auth.dto';
@@ -35,7 +36,7 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'Login exitoso, retorna JWT.' })
   @ApiResponse({ status: 401, description: 'Credenciales inválidas.' })
   @ApiResponse({ status: 403, description: 'Cuenta desactivada.' })
-  async login(@Body() dto: LoginDto, @Req() req: any) {
+  async login(@Body() dto: LoginDto, @Req() req: Request) {
     return this.loginUseCase.execute({
       username: dto.username,
       password: dto.password,
@@ -51,7 +52,7 @@ export class AuthController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Cerrar sesión (registra el evento de auditoría)' })
   @ApiResponse({ status: 204, description: 'Logout registrado.' })
-  async logout(@Body() dto: LogoutDto, @UsuarioActual() user: JwtPayload, @Req() req: any) {
+  async logout(@Body() dto: LogoutDto, @UsuarioActual() user: JwtPayload, @Req() req: Request) {
     await this.logoutUseCase.execute({
       usuarioId: user.sub,
       username: user.username,
@@ -73,6 +74,7 @@ export class AuthController {
       id: user.sub,
       username: user.username,
       rol: user.rol,
+      roles: user.roles ?? [user.rol],
     };
   }
 }

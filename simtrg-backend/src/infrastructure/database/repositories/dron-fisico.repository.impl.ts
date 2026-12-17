@@ -6,7 +6,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { v4 as uuidv4 } from 'uuid';
+import { uuidv7 } from '../../../shared/utils/uuid-v7';
 import {
   IDronFisicoRepository,
   CreateDronFisicoDto,
@@ -46,7 +46,7 @@ export class DronFisicoRepositoryImpl implements IDronFisicoRepository {
 
   async create(data: CreateDronFisicoDto): Promise<DronFisicoDomain> {
     const orm = this.repo.create({
-      id: uuidv4(),
+      id: uuidv7(),
       codigoInterno: data.codigoInterno,
       modelo: data.modelo,
       marca: data.marca ?? null,

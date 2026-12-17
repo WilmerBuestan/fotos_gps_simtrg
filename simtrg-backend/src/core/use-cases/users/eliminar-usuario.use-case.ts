@@ -2,23 +2,22 @@
 // CASO DE USO: EliminarUsuario
 // Capa: Core > Use Cases > Users
 // Solo puede ejecutarlo un ADMINISTRADOR.
-// Elimina físicamente el registro. Si el usuario tiene fotos o
-// eventos asociados, la base de datos rechaza el borrado (ON
-// DELETE RESTRICT) para no perder el rastro de auditoría; en ese
-// caso se recomienda desactivar la cuenta en vez de eliminarla.
+// Eliminación LÓGICA (regla del modelo de datos): se marcan
+// fecha_eliminacion, id_usuario_eliminacion y motivo_eliminacion en
+// usuario y persona, la cuenta queda BLOQUEADA y se libera su
+// tarjeta RFID. Las fotos, eventos y préstamos que registró siguen
+// apuntando a él, así que no se pierde el historial.
+// El nombre de usuario, la cédula y el correo quedan libres para
+// un nuevo registro (los índices únicos excluyen a los eliminados).
 // ============================================================
 
 import { Injectable, Inject } from '@nestjs/common';
 import { IUsuarioRepository } from '../../domain/repositories/usuario.repository';
-import { RolUsuario } from '../../domain/entities/usuario.entity';
 import {
   UsuarioNoEncontradoException,
   NoPuedeModificarseASiMismoException,
   UltimoAdministradorException,
-  UsuarioConRegistrosAsociadosException,
 } from '../../domain/exceptions/domain.exceptions';
-
-const CODIGO_POSTGRES_FK_VIOLATION = '23503';
 
 @Injectable()
 export class EliminarUsuarioUseCase {
@@ -37,24 +36,16 @@ export class EliminarUsuarioUseCase {
       throw new NoPuedeModificarseASiMismoException('eliminar');
     }
 
-    if (usuario.rol === RolUsuario.ADMINISTRADOR && usuario.activo) {
+    if (usuario.esAdministrador() && usuario.activo) {
       const todos = await this.usuarioRepository.findAll();
       const otrosAdminsActivos = todos.filter(
-        (u) => u.id !== id && u.rol === RolUsuario.ADMINISTRADOR && u.activo,
+        (u) => u.id !== id && u.esAdministrador() && u.activo,
       );
       if (otrosAdminsActivos.length === 0) {
         throw new UltimoAdministradorException();
       }
     }
 
-    try {
-      await this.usuarioRepository.delete(id);
-    } catch (error: any) {
-      const codigo = error?.code ?? error?.driverError?.code;
-      if (codigo === CODIGO_POSTGRES_FK_VIOLATION) {
-        throw new UsuarioConRegistrosAsociadosException();
-      }
-      throw error;
-    }
+    await this.usuarioRepository.delete(id, actorId);
   }
 }

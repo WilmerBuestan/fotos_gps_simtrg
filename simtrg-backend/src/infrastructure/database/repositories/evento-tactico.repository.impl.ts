@@ -7,7 +7,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
-import { v4 as uuidv4 } from 'uuid';
+import { uuidv7 } from '../../../shared/utils/uuid-v7';
 import {
   IEventoTacticoRepository,
   CreateEventoTacticoDto,
@@ -15,8 +15,8 @@ import {
   PuntoHeatmap,
 } from '../../../core/domain/repositories/eventos.repository';
 import { EventoTacticoDomain } from '../../../core/domain/entities/evento-tactico.entity';
-import { formatearNombreCompleto } from '../../../core/domain/entities/usuario.entity';
 import { EventoTacticoOrmEntity } from '../entities/evento-tactico.orm-entity';
+import { nombreCompletoUsuarioOrm } from '../entities/usuario.orm-entity';
 
 // Tamaño de celda del grid para heatmap (en grados decimales)
 // 0.01 ≈ 1.1km — ajustar según el área de operación
@@ -42,7 +42,7 @@ export class EventoTacticoRepositoryImpl implements IEventoTacticoRepository {
       orm.createdAt,
       orm.updatedAt,
       orm.tipoActividad?.nombre,
-      orm.operador ? formatearNombreCompleto(orm.operador.grado, orm.operador.apellido, orm.operador.nombre) : undefined,
+      nombreCompletoUsuarioOrm(orm.operador),
       undefined,
       orm.provincia,
       orm.canton,
@@ -53,7 +53,7 @@ export class EventoTacticoRepositoryImpl implements IEventoTacticoRepository {
 
   async create(data: CreateEventoTacticoDto): Promise<EventoTacticoDomain> {
     const orm = this.repo.create({
-      id: uuidv4(),
+      id: uuidv7(),
       fechaHora: data.fechaHora,
       latitud: data.latitud,
       longitud: data.longitud,
@@ -67,7 +67,7 @@ export class EventoTacticoRepositoryImpl implements IEventoTacticoRepository {
     const saved = await this.repo.save(orm);
     const withRelations = await this.repo.findOne({
       where: { id: saved.id },
-      relations: ['tipoActividad', 'operador'],
+      relations: ['tipoActividad', 'operador', 'operador.persona'],
     });
     return this.toDomain(withRelations!);
   }
@@ -77,6 +77,7 @@ export class EventoTacticoRepositoryImpl implements IEventoTacticoRepository {
       .createQueryBuilder('evento')
       .leftJoinAndSelect('evento.tipoActividad', 'tipo')
       .leftJoinAndSelect('evento.operador', 'operador')
+      .leftJoinAndSelect('operador.persona', 'operadorPersona')
       .orderBy('evento.fechaHora', 'DESC');
 
     if (filtro?.desde) {
@@ -103,7 +104,7 @@ export class EventoTacticoRepositoryImpl implements IEventoTacticoRepository {
   async findById(id: string): Promise<EventoTacticoDomain | null> {
     const orm = await this.repo.findOne({
       where: { id },
-      relations: ['tipoActividad', 'operador'],
+      relations: ['tipoActividad', 'operador', 'operador.persona'],
     });
     return orm ? this.toDomain(orm) : null;
   }
@@ -124,7 +125,7 @@ export class EventoTacticoRepositoryImpl implements IEventoTacticoRepository {
     await this.repo.update(id, data);
     const actualizado = await this.repo.findOne({
       where: { id },
-      relations: ['tipoActividad', 'operador'],
+      relations: ['tipoActividad', 'operador', 'operador.persona'],
     });
     return this.toDomain(actualizado!);
   }
@@ -152,7 +153,7 @@ export class EventoTacticoRepositoryImpl implements IEventoTacticoRepository {
       WHERE 1=1
     `;
 
-    const params: any[] = [GRID_SIZE];
+    const params: unknown[] = [GRID_SIZE];
     let paramIdx = 2;
 
     if (filtro?.desde) {
@@ -179,7 +180,7 @@ export class EventoTacticoRepositoryImpl implements IEventoTacticoRepository {
 
     const rows = await this.dataSource.query(query, params);
 
-    return rows.map((row: any) => ({
+    return rows.map((row: Record<string, string>) => ({
       latitud: parseFloat(row.latitud),
       longitud: parseFloat(row.longitud),
       peso: parseInt(row.peso, 10),

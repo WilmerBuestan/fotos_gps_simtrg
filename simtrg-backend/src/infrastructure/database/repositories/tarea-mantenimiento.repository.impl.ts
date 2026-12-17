@@ -6,7 +6,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { v4 as uuidv4 } from 'uuid';
+import { uuidv7 } from '../../../shared/utils/uuid-v7';
 import {
   ITareaMantenimientoRepository,
   CreateTareaMantenimientoDto,
@@ -42,7 +42,7 @@ export class TareaMantenimientoRepositoryImpl implements ITareaMantenimientoRepo
 
   async create(data: CreateTareaMantenimientoDto): Promise<TareaMantenimientoDomain> {
     const orm = this.repo.create({
-      id: uuidv4(),
+      id: uuidv7(),
       dronId: data.dronId,
       descripcion: data.descripcion,
       prioridad: data.prioridad,

@@ -7,6 +7,7 @@ import {
   IsOptional,
   IsBoolean,
   IsDateString,
+  IsEmail,
   Matches,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -16,13 +17,13 @@ export class CrearUsuarioDto {
   @ApiProperty({ example: 'Juan', description: 'Nombre del operador' })
   @IsString()
   @IsNotEmpty()
-  @MaxLength(100)
+  @MaxLength(80)
   nombre: string;
 
   @ApiProperty({ example: 'Pérez', description: 'Apellido del operador' })
   @IsString()
   @IsNotEmpty()
-  @MaxLength(100)
+  @MaxLength(80)
   apellido: string;
 
   @ApiProperty({ example: 'juan.perez', description: 'Username único (sin espacios)' })
@@ -58,19 +59,48 @@ export class CrearUsuarioDto {
   @IsString()
   @MaxLength(50)
   tagRfid?: string;
+
+  @ApiPropertyOptional({ example: 'Capt.' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(15)
+  grado?: string;
+
+  @ApiPropertyOptional({ example: '1712345678' })
+  @IsOptional()
+  @Matches(/^[0-9]{10}$/, { message: 'La cédula debe tener exactamente 10 dígitos.' })
+  cedula?: string;
+
+  @ApiPropertyOptional({ example: 'juan.perez@ejercito.mil.ec' })
+  @IsOptional()
+  @IsEmail({}, { message: 'El correo no tiene un formato válido.' })
+  @MaxLength(120)
+  correo?: string;
+
+  @ApiPropertyOptional({ example: '0991234567' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(15)
+  telefono?: string;
+
+  @ApiPropertyOptional({ example: 'Sección de Operaciones' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  seccion?: string;
 }
 
 export class ActualizarUsuarioDto {
   @ApiPropertyOptional({ example: 'Juan' })
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(80)
   nombre?: string;
 
   @ApiPropertyOptional({ example: 'Pérez' })
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(80)
   apellido?: string;
 
   @ApiPropertyOptional({ example: 'NuevaClave@123' })
@@ -95,10 +125,10 @@ export class ActualizarUsuarioDto {
   @MaxLength(50)
   tagRfid?: string;
 
-  @ApiPropertyOptional({ example: 'Capt' })
+  @ApiPropertyOptional({ example: 'Capt.' })
   @IsOptional()
   @IsString()
-  @MaxLength(50)
+  @MaxLength(15)
   grado?: string;
 
   @ApiPropertyOptional({ example: '1990-05-20' })
@@ -108,8 +138,7 @@ export class ActualizarUsuarioDto {
 
   @ApiPropertyOptional({ example: '1712345678' })
   @IsOptional()
-  @IsString()
-  @MaxLength(20)
+  @Matches(/^[0-9]{10}$/, { message: 'La cédula debe tener exactamente 10 dígitos.' })
   cedula?: string;
 
   @ApiPropertyOptional({ example: 'Halcón' })
@@ -117,25 +146,43 @@ export class ActualizarUsuarioDto {
   @IsString()
   @MaxLength(50)
   chapa?: string;
+
+  @ApiPropertyOptional({ example: 'juan.perez@ejercito.mil.ec' })
+  @IsOptional()
+  @IsEmail({}, { message: 'El correo no tiene un formato válido.' })
+  @MaxLength(120)
+  correo?: string;
+
+  @ApiPropertyOptional({ example: '0991234567' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(15)
+  telefono?: string;
+
+  @ApiPropertyOptional({ example: 'Sección de Operaciones' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  seccion?: string;
 }
 
 export class ActualizarMiPerfilDto {
   @ApiPropertyOptional({ example: 'Juan' })
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(80)
   nombre?: string;
 
   @ApiPropertyOptional({ example: 'Pérez' })
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(80)
   apellido?: string;
 
-  @ApiPropertyOptional({ example: 'Capt' })
+  @ApiPropertyOptional({ example: 'Capt.' })
   @IsOptional()
   @IsString()
-  @MaxLength(50)
+  @MaxLength(15)
   grado?: string;
 
   @ApiPropertyOptional({ example: '1990-05-20' })
@@ -145,8 +192,7 @@ export class ActualizarMiPerfilDto {
 
   @ApiPropertyOptional({ example: '1712345678' })
   @IsOptional()
-  @IsString()
-  @MaxLength(20)
+  @Matches(/^[0-9]{10}$/, { message: 'La cédula debe tener exactamente 10 dígitos.' })
   cedula?: string;
 
   @ApiPropertyOptional({ example: 'Halcón' })
@@ -154,6 +200,24 @@ export class ActualizarMiPerfilDto {
   @IsString()
   @MaxLength(50)
   chapa?: string;
+
+  @ApiPropertyOptional({ example: 'juan.perez@ejercito.mil.ec' })
+  @IsOptional()
+  @IsEmail({}, { message: 'El correo no tiene un formato válido.' })
+  @MaxLength(120)
+  correo?: string;
+
+  @ApiPropertyOptional({ example: '0991234567' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(15)
+  telefono?: string;
+
+  @ApiPropertyOptional({ example: 'Sección de Operaciones' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  seccion?: string;
 }
 
 export class ActualizarTagUsuarioDto {

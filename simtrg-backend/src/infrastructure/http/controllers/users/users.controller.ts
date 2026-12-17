@@ -76,14 +76,20 @@ export class UsersController {
   @ApiResponse({ status: 201, description: 'Usuario creado exitosamente.' })
   @ApiResponse({ status: 409, description: 'Username ya existe.' })
   @ApiResponse({ status: 403, description: 'Solo ADMINISTRADOR puede crear usuarios.' })
-  async crear(@Body() dto: CrearUsuarioDto) {
+  async crear(@Body() dto: CrearUsuarioDto, @UsuarioActual() user: JwtPayload) {
     return this.crearUsuarioUseCase.execute({
+      actorId: user.sub,
       nombre: dto.nombre,
       apellido: dto.apellido,
       username: dto.username,
       password: dto.password,
       rol: dto.rol,
       tagRfid: dto.tagRfid,
+      grado: dto.grado,
+      cedula: dto.cedula,
+      correo: dto.correo,
+      telefono: dto.telefono,
+      seccion: dto.seccion,
     });
   }
 
@@ -104,6 +110,9 @@ export class UsersController {
       fechaNacimiento: dto.fechaNacimiento ? new Date(dto.fechaNacimiento) : undefined,
       cedula: dto.cedula,
       chapa: dto.chapa,
+      correo: dto.correo,
+      telefono: dto.telefono,
+      seccion: dto.seccion,
     });
   }
 
@@ -197,19 +206,19 @@ export class UsersController {
       fechaNacimiento: dto.fechaNacimiento ? new Date(dto.fechaNacimiento) : undefined,
       cedula: dto.cedula,
       chapa: dto.chapa,
+      correo: dto.correo,
+      telefono: dto.telefono,
+      seccion: dto.seccion,
     });
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(RolUsuario.ADMINISTRADOR)
-  @ApiOperation({ summary: '[ADMIN] Eliminar usuario permanentemente' })
+  @ApiOperation({ summary: '[ADMIN] Eliminar usuario (eliminación lógica: se conserva el historial)' })
   @ApiResponse({ status: 204, description: 'Usuario eliminado.' })
   @ApiResponse({ status: 404, description: 'Usuario no encontrado.' })
-  @ApiResponse({
-    status: 409,
-    description: 'El usuario tiene fotos/eventos asociados, o es el último Administrador.',
-  })
+  @ApiResponse({ status: 409, description: 'Es el último Administrador activo.' })
   async eliminar(
     @Param('id', ParseUUIDPipe) id: string,
     @UsuarioActual() user: JwtPayload,

@@ -6,7 +6,7 @@
 import { Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import { DataSource, Repository } from 'typeorm'
-import { v4 as uuidv4 } from 'uuid'
+import { uuidv7 } from '../../../shared/utils/uuid-v7';
 import {
   IFotoDronRepository,
   CreateFotoDronDto,
@@ -57,7 +57,7 @@ export class FotoDronRepositoryImpl implements IFotoDronRepository {
 
   async create(data: CreateFotoDronDto): Promise<FotoDronDomain> {
     const orm = this.repo.create({
-      id: uuidv4(),
+      id: uuidv7(),
       rutaArchivo: data.rutaArchivo,
       rutaMiniatura: data.rutaMiniatura,
       latitud: data.latitud,
@@ -124,7 +124,7 @@ export class FotoDronRepositoryImpl implements IFotoDronRepository {
       WHERE latitud IS NOT NULL AND longitud IS NOT NULL
     `
 
-    const params: any[] = [GRID_SIZE]
+    const params: unknown[] = [GRID_SIZE]
     let paramIdx = 2
 
     if (filtro?.desde) {
@@ -147,7 +147,7 @@ export class FotoDronRepositoryImpl implements IFotoDronRepository {
 
     const rows = await this.dataSource.query(query, params)
 
-    return rows.map((row: any) => ({
+    return rows.map((row: Record<string, string>) => ({
       latitud: parseFloat(row.latitud),
       longitud: parseFloat(row.longitud),
       peso: parseInt(row.peso, 10),

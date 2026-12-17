@@ -41,7 +41,7 @@ export class AuditoriaInterceptor implements NestInterceptor {
     private readonly configService: ConfigService,
   ) {}
 
-  intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
+  intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const req = context.switchToHttp().getRequest();
     const { method, url, ip, body } = req;
     const user: JwtPayload | undefined = req.user;

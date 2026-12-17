@@ -2,6 +2,9 @@ import { DataSource } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import * as dotenv from 'dotenv';
 import { UsuarioOrmEntity } from '../database/entities/usuario.orm-entity';
+import { Persona } from '../../persona/entities/persona.entity';
+import { Rol } from '../../rol/entities/rol.entity';
+import { UsuarioRol } from '../../usuario-rol/entities/usuario-rol.entity';
 import { AuditoriaLogOrmEntity } from '../database/entities/auditoria-log.orm-entity';
 import { DronFisicoOrmEntity } from '../database/entities/dron-fisico.orm-entity';
 import { PrestamoDronOrmEntity } from '../database/entities/prestamo-dron.orm-entity';
@@ -25,7 +28,10 @@ export default new DataSource({
   password: configService.get('DB_PASSWORD', 'simtrg_secret_password'),
   database: configService.get('DB_DATABASE', 'simtrg_db'),
   entities: [
+    Persona,
     UsuarioOrmEntity,
+    Rol,
+    UsuarioRol,
     AuditoriaLogOrmEntity,
     DronFisicoOrmEntity,
     PrestamoDronOrmEntity,

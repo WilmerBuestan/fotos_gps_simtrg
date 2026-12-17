@@ -7,8 +7,12 @@ import { Injectable, Logger } from '@nestjs/common';
 import * as path from 'path';
 import * as fs from 'fs';
 
-// Import con require para mejor compatibilidad en Alpine
-const sharp = require('sharp');
+import { createRequire } from 'module';
+import type { Sharp } from 'sharp';
+
+// sharp 0.35 publica tipos ESM sin firma invocable para CommonJS; se
+// carga su versión CJS (module.exports = función) con tipo explícito.
+const sharp = createRequire(__filename)('sharp') as (entrada: string) => Sharp;
 
 @Injectable()
 export class ThumbnailService {

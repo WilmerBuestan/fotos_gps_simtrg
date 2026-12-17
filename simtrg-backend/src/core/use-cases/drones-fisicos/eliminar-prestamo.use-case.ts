@@ -32,8 +32,9 @@ export class EliminarPrestamoDronUseCase {
 
     try {
       await this.prestamoRepo.delete(id);
-    } catch (error: any) {
-      const codigo = error?.code ?? error?.driverError?.code;
+    } catch (error) {
+      const e = error as { code?: string; driverError?: { code?: string } };
+      const codigo = e?.code ?? e?.driverError?.code;
       if (codigo === CODIGO_POSTGRES_FK_VIOLATION) {
         throw new ConflictException(
           'No se puede eliminar: este préstamo quedó vinculado a un movimiento de "tarjeta perdida" ya resuelto.',

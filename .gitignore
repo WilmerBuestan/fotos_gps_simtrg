@@ -25,3 +25,6 @@ npm-debug.log*
 Thumbs.db
 *.swp
 *.sw?
+
+# Evidencias locales de laboratorio (capturas, reportes de cobertura)
+evidencias/

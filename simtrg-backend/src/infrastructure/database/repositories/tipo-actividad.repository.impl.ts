@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { v4 as uuidv4 } from 'uuid';
+import { uuidv7 } from '../../../shared/utils/uuid-v7';
 import {
   ITipoActividadRepository,
   CreateTipoActividadDto,
@@ -45,7 +45,7 @@ export class TipoActividadRepositoryImpl implements ITipoActividadRepository {
 
   async create(data: CreateTipoActividadDto): Promise<TipoActividadDomain> {
     const orm = this.repo.create({
-      id: uuidv4(),
+      id: uuidv7(),
       nombre: data.nombre,
       descripcion: data.descripcion ?? null,
       activo: true,

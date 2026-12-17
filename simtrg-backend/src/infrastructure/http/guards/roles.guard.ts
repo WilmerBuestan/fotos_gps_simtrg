@@ -1,6 +1,7 @@
 // ============================================================
 // GUARD RBAC: RolesGuard
-// Verifica que el usuario autenticado tenga el rol requerido.
+// Verifica que el usuario autenticado tenga AL MENOS UNO de los
+// roles requeridos (un usuario puede tener varios: usuario_rol).
 // Se usa junto con el decorador @Roles(...)
 // ============================================================
 
@@ -37,7 +38,8 @@ export class RolesGuard implements CanActivate {
       throw new ForbiddenException('No autenticado.');
     }
 
-    const tienePermiso = rolesRequeridos.includes(user.rol);
+    const rolesUsuario = user.roles?.length ? user.roles : [user.rol];
+    const tienePermiso = rolesRequeridos.some((r) => rolesUsuario.includes(r));
 
     if (!tienePermiso) {
       throw new ForbiddenException(

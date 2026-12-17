@@ -1,91 +1,114 @@
 // ============================================================
 // ENTIDAD ORM: UsuarioOrmEntity
 // Capa: Infrastructure > Database
-// Mapea la entidad de dominio a la tabla de PostgreSQL.
-// Tiene decoradores de TypeORM — por eso está en infraestructura.
+// Tabla "usuario" (ver database/00_diseno_objetivo.sql): la cuenta de
+// acceso. Los datos personales están en "persona" (1:1) y los
+// roles en "usuario_rol" (N:M con "rol").
 // ============================================================
 
 import {
   Entity,
-  PrimaryGeneratedColumn,
+  PrimaryColumn,
   Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  Index,
+  OneToOne,
+  OneToMany,
+  JoinColumn,
+  ValueTransformer,
 } from 'typeorm';
-import { RolUsuario } from '../../../core/domain/entities/usuario.entity';
+import { formatearNombreCompleto } from '../../../core/domain/entities/usuario.entity';
+import { Persona } from '../../../persona/entities/persona.entity';
+import { UsuarioRol } from '../../../usuario-rol/entities/usuario-rol.entity';
 
-@Entity('usuarios')
+// El driver pg devuelve numeric como string; se convierte a number.
+const numericANumber: ValueTransformer = {
+  to: (valor: number | null | undefined) => valor,
+  from: (valor: string | null) => (valor == null ? null : Number.parseFloat(valor)),
+};
+
+@Entity('usuario')
 export class UsuarioOrmEntity {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryColumn('uuid', { name: 'id_usuario' })
   id: string;
 
-  @Column({ length: 100 })
-  nombre: string;
+  @Column({ name: 'id_persona', type: 'uuid', unique: true })
+  idPersona: string;
 
-  @Column({ length: 100 })
-  apellido: string;
+  @OneToOne(() => Persona, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'id_persona' })
+  persona: Persona;
 
-  @Index({ unique: true })
-  @Column({ unique: true, length: 50 })
+  @OneToMany(() => UsuarioRol, (ur) => ur.usuario)
+  usuarioRoles: UsuarioRol[];
+
+  @Column({ name: 'nombre_usuario', type: 'varchar', length: 50 })
   username: string;
 
-  @Column({ name: 'password_hash' })
+  @Column({ name: 'password_hash', type: 'varchar', length: 255 })
   passwordHash: string;
 
-  @Column({
-    type: 'enum',
-    enum: RolUsuario,
-    default: RolUsuario.OPERADOR,
-  })
-  rol: RolUsuario;
+  @Column({ name: 'estado_cuenta', type: 'varchar', length: 15, default: 'PENDIENTE' })
+  estadoCuenta: string;
 
-  @Column({ default: true })
-  activo: boolean;
+  @Column({ name: 'intentos_fallidos', type: 'smallint', default: 0 })
+  intentosFallidos: number;
 
-  @Column({ name: 'ultimo_acceso', nullable: true, type: 'timestamptz' })
+  @Column({ name: 'fecha_ultimo_acceso', type: 'timestamptz', nullable: true })
   ultimoAcceso: Date | null;
 
-  @Column({ name: 'ultima_ubicacion_lat', type: 'double precision', nullable: true })
+  @Column({ name: 'fecha_cambio_clave', type: 'timestamptz', nullable: true })
+  fechaCambioClave: Date | null;
+
+  @Column({ name: 'tag_rfid', type: 'varchar', length: 50, nullable: true })
+  tagRfid: string | null;
+
+  @Column({ name: 'ultima_ubicacion_lat', type: 'numeric', precision: 9, scale: 6, nullable: true, transformer: numericANumber })
   ultimaUbicacionLat: number | null;
 
-  @Column({ name: 'ultima_ubicacion_lon', type: 'double precision', nullable: true })
+  @Column({ name: 'ultima_ubicacion_lon', type: 'numeric', precision: 9, scale: 6, nullable: true, transformer: numericANumber })
   ultimaUbicacionLon: number | null;
 
-  @Column({ name: 'ultima_ubicacion_provincia', type: 'varchar', nullable: true })
+  @Column({ name: 'ultima_ubicacion_provincia', type: 'varchar', length: 60, nullable: true })
   ultimaUbicacionProvincia: string | null;
 
-  @Column({ name: 'ultima_ubicacion_canton', type: 'varchar', nullable: true })
+  @Column({ name: 'ultima_ubicacion_canton', type: 'varchar', length: 60, nullable: true })
   ultimaUbicacionCanton: string | null;
 
-  @Column({ name: 'ultima_ubicacion_parroquia', type: 'varchar', nullable: true })
+  @Column({ name: 'ultima_ubicacion_parroquia', type: 'varchar', length: 80, nullable: true })
   ultimaUbicacionParroquia: string | null;
 
   @Column({ name: 'ultima_ubicacion_fecha', type: 'timestamptz', nullable: true })
   ultimaUbicacionFecha: Date | null;
 
-  @Index({ unique: true, where: '"tag_rfid" IS NOT NULL' })
-  @Column({ name: 'tag_rfid', type: 'varchar', nullable: true })
-  tagRfid: string | null;
+  // ---- Campos de control ----
+  @Column({ name: 'fecha_creacion', type: 'timestamptz', default: () => 'now()' })
+  fechaCreacion: Date;
 
-  @Column({ type: 'varchar', nullable: true })
-  foto: string | null;
+  @Column({ name: 'id_usuario_creacion', type: 'uuid', nullable: true })
+  idUsuarioCreacion: string | null;
 
-  @Column({ type: 'varchar', nullable: true })
-  grado: string | null;
+  @Column({ name: 'fecha_modificacion', type: 'timestamptz', nullable: true })
+  fechaModificacion: Date | null;
 
-  @Column({ name: 'fecha_nacimiento', type: 'date', nullable: true })
-  fechaNacimiento: Date | null;
+  @Column({ name: 'id_usuario_modificacion', type: 'uuid', nullable: true })
+  idUsuarioModificacion: string | null;
 
-  @Column({ type: 'varchar', nullable: true })
-  cedula: string | null;
+  @Column({ name: 'fecha_eliminacion', type: 'timestamptz', nullable: true })
+  fechaEliminacion: Date | null;
 
-  @Column({ type: 'varchar', nullable: true })
-  chapa: string | null;
+  @Column({ name: 'id_usuario_eliminacion', type: 'uuid', nullable: true })
+  idUsuarioEliminacion: string | null;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
+  @Column({ name: 'motivo_eliminacion', type: 'varchar', length: 250, nullable: true })
+  motivoEliminacion: string | null;
+}
 
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
-  updatedAt: Date;
+// "Grado Apellidos Nombres" de un usuario cargado con su relación
+// persona (otros repositorios hacen join a usuario.persona para
+// mostrar quién registró una foto, un evento o un préstamo).
+export function nombreCompletoUsuarioOrm(
+  usuario: UsuarioOrmEntity | null | undefined,
+): string | undefined {
+  if (!usuario?.persona) return undefined;
+  const p = usuario.persona;
+  return formatearNombreCompleto(p.grado, p.apellidos, p.nombres);
 }

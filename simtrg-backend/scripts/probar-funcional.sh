@@ -12,39 +12,58 @@
 set -u
 export LC_ALL=C.UTF-8
 # Relleno por caracteres (printf cuenta bytes y desalinea las tildes).
-pad() { printf '%s%*s' "$1" $(( $2 - ${#1} > 0 ? $2 - ${#1} : 0 )) ''; }
+pad() {
+  local texto="$1" ancho="$2"
+  printf '%s%*s' "$texto" $(( ancho - ${#texto} > 0 ? ancho - ${#texto} : 0 )) ''
+  return 0
+}
 BASE="${BASE:-http://localhost:3000/api/v1}"
 ADMIN_USER="${ADMIN_USER:-admin.simtrg}"
 ADMIN_PASS="${ADMIN_PASS:?Defina ADMIN_PASS (contraseña del Administrador)}"
 FIX="$(cd "$(dirname "$0")/../test/fixtures" && pwd)"
 MARCA="$(date +%H%M%S)"
-CLAVE='Clave@Demo2026'
+CLAVE="Demo#$(od -An -N9 -tx1 /dev/urandom | tr -d ' \n')9a" # clave distinta en cada ejecución
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 OK=0; FALLOS=0
 
-json() { node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const o=JSON.parse(d);const v=($1);console.log(typeof v==='object'?JSON.stringify(v):v)})"; }
+json() {
+  local expresion="$1"
+  node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const o=JSON.parse(d);const v=($expresion);console.log(typeof v==='object'?JSON.stringify(v):v)})"
+  return 0
+}
 
 # llamar METODO RUTA TOKEN [args extra de curl...] → deja el cuerpo en $TMP/r y devuelve el estado
 llamar() {
   local m="$1" r="$2" t="$3"; shift 3
-  local h=(); [ -n "$t" ] && h=(-H "Authorization: Bearer $t")
+  local h=()
+  if [[ -n "$t" ]]; then h=(-H "Authorization: Bearer $t"); fi
   curl -s -o "$TMP/r" -w '%{http_code}' -X "$m" "${h[@]}" "$@" "$BASE$r"
+  return 0
 }
 caso() { # caso ID DESCRIPCION ESPERADO OBTENIDO [DETALLE]
-  local marca="OK"; if [ "$3" = "$4" ]; then OK=$((OK+1)); else marca="FALLA"; FALLOS=$((FALLOS+1)); fi
-  echo "$(pad "$1" 7)$(pad "$2" 63)$(pad "$3" 9)$(pad "$4" 9)$(pad "$marca" 6)${5:-}"
+  local id="$1" descripcion="$2" esperado="$3" obtenido="$4" detalle="${5:-}" marca="OK"
+  if [[ "$esperado" == "$obtenido" ]]; then OK=$((OK+1)); else marca="FALLA"; FALLOS=$((FALLOS+1)); fi
+  echo "$(pad "$id" 7)$(pad "$descripcion" 63)$(pad "$esperado" 9)$(pad "$obtenido" 9)$(pad "$marca" 6)$detalle"
+  return 0
 }
-login() { llamar POST /auth/login "" -H 'Content-Type: application/json' -d "{\"username\":\"$1\",\"password\":\"$2\"}" >/dev/null; json 'o.accessToken' < "$TMP/r"; }
-crear_cuenta() { # rol → imprime "id token"
-  local u="demo.$(echo "$1" | tr 'A-Z' 'a-z').$MARCA$2"
+login() {
+  local usuario="$1" clave="$2"
+  llamar POST /auth/login "" -H 'Content-Type: application/json' -d "{\"username\":\"$usuario\",\"password\":\"$clave\"}" >/dev/null
+  json 'o.accessToken' < "$TMP/r"
+  return 0
+}
+crear_cuenta() { # ROL NUMERO → imprime "id token"
+  local rol="$1" numero="$2" u
+  u="demo.$(echo "$rol" | tr '[:upper:]' '[:lower:]').$MARCA$numero"
   llamar POST /usuarios "$ADMIN" -H 'Content-Type: application/json' \
-    -d "{\"nombre\":\"Demo\",\"apellido\":\"$1 $2\",\"username\":\"$u\",\"password\":\"$CLAVE\",\"rol\":\"$1\"}" >/dev/null
+    -d "{\"nombre\":\"Demo\",\"apellido\":\"$rol $numero\",\"username\":\"$u\",\"password\":\"$CLAVE\",\"rol\":\"$rol\"}" >/dev/null
   echo "$(json 'o.id' < "$TMP/r") $(login "$u" "$CLAVE")"
+  return 0
 }
 
 echo "SIMTRG · Prueba funcional MS2 y MS3 · $(date '+%Y-%m-%d %H:%M') · $BASE"
 ADMIN="$(login "$ADMIN_USER" "$ADMIN_PASS")"
-if [ -z "$ADMIN" ] || [ "$ADMIN" = "undefined" ]; then echo "No se pudo iniciar sesión como $ADMIN_USER"; exit 1; fi
+if [[ -z "$ADMIN" || "$ADMIN" == "undefined" ]]; then echo "No se pudo iniciar sesión como $ADMIN_USER" >&2; exit 1; fi
 read -r OP1_ID OP1 <<< "$(crear_cuenta OPERADOR 1)"
 read -r OP2_ID OP2 <<< "$(crear_cuenta OPERADOR 2)"
 read -r SUP_ID SUP <<< "$(crear_cuenta SUPERVISOR 1)"
@@ -99,4 +118,4 @@ s=$(llamar DELETE "/eventos/$EVENTO" "$OP2"); caso FE-15 "Otro operador elimina 
 
 echo "---------------------------------------------------------------------------------------------------------------"
 echo "Resultado: $OK correctos, $FALLOS con diferencias."
-[ "$FALLOS" -eq 0 ]
+[[ "$FALLOS" -eq 0 ]]

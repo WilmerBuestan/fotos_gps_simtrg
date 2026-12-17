@@ -6,6 +6,7 @@
 
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { randomBytes } from 'crypto';
 import { LoginUseCase } from './login.use-case';
 import { IUsuarioRepository } from '../../domain/repositories/usuario.repository';
 import { IGeografiaRepository } from '../../domain/repositories/geografia.repository';
@@ -17,7 +18,7 @@ import {
   UsuarioSinRolException,
 } from '../../domain/exceptions/domain.exceptions';
 
-const CLAVE = 'Clave@Segura2026';
+const CLAVE = randomBytes(12).toString('base64url'); // distinta en cada ejecución
 const HASH = bcrypt.hashSync(CLAVE, 4); // costo bajo: solo para pruebas
 
 function usuario(roles: string[], estado = EstadoCuenta.ACTIVA): UsuarioDomain {
@@ -72,7 +73,7 @@ describe('MS1 · LoginUseCase (unitarias)', () => {
     usuarioRepo.findByUsername.mockResolvedValue(usuario(['OPERADOR']));
 
     await expect(
-      login.execute({ username: 'ana.perez', password: 'Incorrecta2026' }),
+      login.execute({ username: 'ana.perez', password: `${CLAVE}-incorrecta` }),
     ).rejects.toBeInstanceOf(CredencialesInvalidasException);
     expect(usuarioRepo.update).not.toHaveBeenCalled();
     expect(auditoria.execute).not.toHaveBeenCalled();

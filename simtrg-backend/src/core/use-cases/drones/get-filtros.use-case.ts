@@ -23,7 +23,7 @@ export class GetFiltrosUseCase {
       if (foto.provincia) provinciasCandidatas.add(foto.provincia)
     })
 
-    return Array.from(provinciasCandidatas).sort()
+    return Array.from(provinciasCandidatas).sort((a, b) => a.localeCompare(b))
   }
 
   private extraerFechas(fotos: FotoDronDomain[]): string[] {
@@ -32,7 +32,7 @@ export class GetFiltrosUseCase {
       const fecha = new Date(foto.fechaCaptura || foto.createdAt).toLocaleDateString('es-EC')
       fechasSet.add(fecha)
     })
-    return Array.from(fechasSet).sort().reverse()
+    return Array.from(fechasSet).sort((a, b) => b.localeCompare(a))
   }
 
   private extraerOperadores(fotos: FotoDronDomain[]): string[] {
@@ -40,6 +40,6 @@ export class GetFiltrosUseCase {
     fotos.forEach(foto => {
       if (foto.operadorId) operadoresSet.add(foto.operadorId)
     })
-    return Array.from(operadoresSet).sort()
+    return Array.from(operadoresSet).sort((a, b) => a.localeCompare(b))
   }
 }

@@ -37,7 +37,7 @@ Las imágenes de prueba están en `simtrg-backend/test/fixtures/`. Hay una con G
 
 Las pruebas de integración y las e2e **nunca** usan `simtrg_db`. Trabajan contra un contenedor aparte en el puerto 5436.
 
-1. En `simtrg-backend/.env`, completa las variables `DB_TEST_*` (copiadas de `.env.example`) con una clave propia en `DB_TEST_PASSWORD`.
+1. En `simtrg-backend/.env`, completa las variables `DB_TEST_*` (copiadas de `.env.example`) con una clave propia en `DB_TEST_PASSWORD`, y en `E2E_ADMIN_PASSWORD` la clave del Administrador que crea `AdminSeeder` (la usan las pruebas e2e para iniciar sesión).
 2. Crea el contenedor.
 
    Linux/macOS:
@@ -92,7 +92,7 @@ analisis-y-unitarias ──► integracion-ms1 ──► funcionales-ms2-ms3
  artifact cobertura      integración MS1       e2e MS1–MS4
 ```
 
-**Requisito:** crea el secreto `DB_TEST_PASSWORD` en GitHub, en *Settings → Secrets and variables → Actions → New repository secret*. Es la clave del PostgreSQL temporal del runner, no la de producción.
+**Requisito:** crea en GitHub, en *Settings → Secrets and variables → Actions → New repository secret*, los secretos `DB_TEST_PASSWORD` (clave del PostgreSQL temporal del runner, no la de producción) y `E2E_ADMIN_PASSWORD` (clave del Administrador que crea `AdminSeeder`). Las cuentas que crean las pruebas usan claves aleatorias en cada ejecución.
 
 Flujo de ramas: trabajo en `desarrollo` → PR a `pruebas` (el CI debe estar verde) → PR a `main`.
 

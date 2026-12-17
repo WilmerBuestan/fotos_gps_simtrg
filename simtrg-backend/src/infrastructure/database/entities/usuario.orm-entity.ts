@@ -22,7 +22,7 @@ import { UsuarioRol } from '../../../usuario-rol/entities/usuario-rol.entity';
 // El driver pg devuelve numeric como string; se convierte a number.
 const numericANumber: ValueTransformer = {
   to: (valor: number | null | undefined) => valor,
-  from: (valor: string | null) => (valor == null ? null : parseFloat(valor)),
+  from: (valor: string | null) => (valor == null ? null : Number.parseFloat(valor)),
 };
 
 @Entity('usuario')

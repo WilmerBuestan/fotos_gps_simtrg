@@ -197,7 +197,7 @@ CREATE TABLE persona (
   grado                    varchar(15)   NULL,
   nombres                  varchar(80)   NOT NULL,
   apellidos                varchar(80)   NOT NULL,
-  cedula                   char(10)      NULL,
+  cedula                   varchar(10)   NULL,
   correo                   varchar(120)  NULL,
   telefono                 varchar(15)   NULL,
   seccion                  varchar(60)   NULL,
@@ -342,7 +342,7 @@ COMMENT ON TABLE solicitud_cuenta IS 'Respaldo de la creación de una cuenta; el
 
 CREATE TABLE provincia (
   id_provincia             uuid          NOT NULL DEFAULT uuid_generate_v7(),
-  codigo_dpa               char(2)       NOT NULL,
+  codigo_dpa               varchar(2)    NOT NULL,
   nombre                   varchar(60)   NOT NULL,
   estado                   varchar(10)   NOT NULL DEFAULT 'ACTIVO',
   fecha_creacion           timestamptz   NOT NULL DEFAULT now(),
@@ -360,7 +360,7 @@ CREATE TABLE provincia (
 CREATE TABLE canton (
   id_canton                uuid          NOT NULL DEFAULT uuid_generate_v7(),
   id_provincia             uuid          NOT NULL,
-  codigo_dpa               char(4)       NOT NULL,
+  codigo_dpa               varchar(4)    NOT NULL,
   nombre                   varchar(60)   NOT NULL,
   estado                   varchar(10)   NOT NULL DEFAULT 'ACTIVO',
   fecha_creacion           timestamptz   NOT NULL DEFAULT now(),
@@ -381,7 +381,7 @@ CREATE INDEX ix_canton_id_provincia ON canton (id_provincia);
 CREATE TABLE parroquia (
   id_parroquia             uuid          NOT NULL DEFAULT uuid_generate_v7(),
   id_canton                uuid          NOT NULL,
-  codigo_dpa               char(6)       NOT NULL,
+  codigo_dpa               varchar(6)    NOT NULL,
   nombre                   varchar(80)   NOT NULL,
   estado                   varchar(10)   NOT NULL DEFAULT 'ACTIVO',
   fecha_creacion           timestamptz   NOT NULL DEFAULT now(),
@@ -480,7 +480,7 @@ CREATE TABLE foto (
   id_parroquia             uuid                 NULL,
   id_geocerca              uuid                 NULL,
   nombre_archivo           varchar(255)         NOT NULL,
-  hash_sha256              char(64)             NOT NULL,
+  hash_sha256              varchar(64)          NOT NULL,
   ruta_archivo             varchar(500)         NOT NULL,
   ruta_miniatura           varchar(500)         NULL,
   tipo_mime                varchar(20)          NOT NULL,
